@@ -1,0 +1,3654 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Caesar Cipher | Classical Cryptography</title>
+    <link
+      rel="icon"
+      href="https://i.pinimg.com/736x/f8/73/bd/f873bd4d60934c6ae5b60cbe371bc5e5.jpg"
+    />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Source+Code+Pro:wght@400;500;600&family=Playfair+Display:wght@400;500;600;700&family=Kantumruy+Pro:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <script>
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              accent: {
+                DEFAULT: "#3b82f6",
+                light: "#60a5fa",
+                dark: "#1d4ed8",
+              },
+              primary: {
+                light: "#ffffff",
+                dark: "#0a0a0a",
+              },
+            },
+            animation: {
+              gradient: "gradient 8s linear infinite",
+              float: "float 6s ease-in-out infinite",
+              "pulse-slow": "pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite",
+            },
+          },
+        },
+      };
+    </script>
+
+    <style>
+      :root {
+        --accent: #3b82f6;
+        --accent-light: #60a5fa;
+        --accent-dark: #1d4ed8;
+      }
+
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        scroll-behavior: smooth;
+      }
+
+      body {
+        font-family: "Inter", sans-serif;
+        transition: all 0.3s ease;
+      }
+
+      body.khmer {
+        font-family: "Kantumruy Pro", sans-serif;
+      }
+
+      .font-code {
+        font-family: "Source Code Pro", monospace;
+      }
+
+      .font-serif {
+        font-family: "Playfair Display", serif;
+      }
+
+      .glass-effect {
+        background: rgba(255, 255, 255, 0.1);
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+      }
+
+      .dark .glass-effect {
+        background: rgba(15, 23, 42, 0.7);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+      }
+
+      .gradient-text {
+        background: linear-gradient(90deg, var(--accent), var(--accent-light));
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+      }
+
+      .typewriter {
+        overflow: hidden;
+        border-right: 2px solid var(--accent);
+        white-space: nowrap;
+        animation:
+          typing 3.5s steps(40, end),
+          blink-caret 0.75s step-end infinite;
+      }
+
+      @keyframes typing {
+        from {
+          width: 0;
+        }
+        to {
+          width: 100%;
+        }
+      }
+
+      @keyframes blink-caret {
+        from,
+        to {
+          border-color: transparent;
+        }
+        50% {
+          border-color: var(--accent);
+        }
+      }
+
+      @keyframes float {
+        0% {
+          transform: translateY(0px);
+        }
+        50% {
+          transform: translateY(-20px);
+        }
+        100% {
+          transform: translateY(0px);
+        }
+      }
+
+      .fade-in {
+        opacity: 0;
+        transform: translateY(20px);
+        transition: all 0.6s ease;
+      }
+
+      .fade-in.visible {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      .timeline-item {
+        position: relative;
+        padding-left: 40px;
+        margin-bottom: 40px;
+      }
+
+      .timeline-item::before {
+        content: "";
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        background: var(--accent);
+      }
+
+      .timeline-item::after {
+        content: "";
+        position: absolute;
+        left: 10px;
+        top: 20px;
+        width: 2px;
+        height: calc(100% + 20px);
+        background: var(--accent);
+      }
+
+      .timeline-item:last-child::after {
+        display: none;
+      }
+
+      .toggle-checkbox:checked {
+        right: 0;
+        border-color: var(--accent);
+      }
+
+      .toggle-checkbox:checked + .toggle-label {
+        background: var(--accent);
+      }
+
+      .slide-in-bottom {
+        animation: slideInBottom 0.3s ease;
+      }
+
+      @keyframes slideInBottom {
+        from {
+          opacity: 0;
+          transform: translateY(20px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .cipher-card {
+        transition: all 0.3s ease;
+      }
+
+      .cipher-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+      }
+
+      .video-container {
+        position: relative;
+        padding-bottom: 56.25%;
+        height: 0;
+        overflow: hidden;
+      }
+
+      .video-container iframe {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+      }
+
+      /* Floating Navigation */
+      .floating-nav {
+        position: fixed;
+        left: 20px;
+        top: 50%;
+        transform: translateY(-50%);
+        z-index: 100;
+        background: rgba(255, 255, 255, 0.1);
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 50px;
+        padding: 15px 10px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+      }
+
+      .dark .floating-nav {
+        background: rgba(15, 23, 42, 0.7);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+      }
+
+      .floating-nav-item {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        margin: 15px 0;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        position: relative;
+      }
+
+      .floating-nav-item:hover {
+        transform: scale(1.2);
+      }
+
+      .floating-nav-item.active .nav-dot {
+        background: var(--accent);
+        box-shadow: 0 0 15px var(--accent);
+      }
+
+      .nav-dot {
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.3);
+        transition: all 0.3s ease;
+      }
+
+      .dark .nav-dot {
+        background: rgba(255, 255, 255, 0.2);
+      }
+
+      .nav-label {
+        position: absolute;
+        left: 25px;
+        background: var(--accent);
+        color: white;
+        padding: 4px 8px;
+        border-radius: 4px;
+        font-size: 12px;
+        white-space: nowrap;
+        opacity: 0;
+        pointer-events: none;
+        transition: all 0.3s ease;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+      }
+
+      .floating-nav-item:hover .nav-label {
+        opacity: 1;
+        left: 35px;
+      }
+
+      @media (max-width: 768px) {
+        .floating-nav {
+          display: none;
+        }
+      }
+
+      .info-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 15px;
+        margin-top: 20px;
+      }
+
+      .info-card {
+        background: rgba(59, 130, 246, 0.05);
+        border-radius: 12px;
+        padding: 15px;
+        border: 1px solid rgba(59, 130, 246, 0.1);
+      }
+
+      .dark .info-card {
+        background: rgba(59, 130, 246, 0.1);
+      }
+
+      .math-formula {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 10px;
+        border-radius: 8px;
+        font-family: "Source Code Pro", monospace;
+        text-align: center;
+        margin: 10px 0;
+      }
+    </style>
+  </head>
+
+  <body class="dark:bg-gray-900 dark:text-gray-100 bg-gray-50 text-gray-900">
+    <!-- Floating Navigation -->
+    <div class="floating-nav">
+      <div class="floating-nav-item" onclick="scrollToSection('home')">
+        <div class="nav-dot"></div>
+        <span class="nav-label">Home</span>
+      </div>
+      <div class="floating-nav-item" onclick="scrollToSection('history')">
+        <div class="nav-dot"></div>
+        <span class="nav-label">History</span>
+      </div>
+      <div class="floating-nav-item" onclick="scrollToSection('caesar')">
+        <div class="nav-dot"></div>
+        <span class="nav-label">Caesar</span>
+      </div>
+      <div class="floating-nav-item" onclick="scrollToSection('affine')">
+        <div class="nav-dot"></div>
+        <span class="nav-label">Affine</span>
+      </div>
+      <div class="floating-nav-item" onclick="scrollToSection('transposition')">
+        <div class="nav-dot"></div>
+        <span class="nav-label">Transposition</span>
+      </div>
+      <div class="floating-nav-item" onclick="scrollToSection('rsa')">
+        <div class="nav-dot"></div>
+        <span class="nav-label">RSA</span>
+      </div>
+      <div class="floating-nav-item" onclick="scrollToSection('about')">
+        <div class="nav-dot"></div>
+        <span class="nav-label">About</span>
+      </div>
+    </div>
+
+    <!-- Translation Popup -->
+    <div id="translationPopup" class="fixed top-20 right-4 z-50 hidden">
+      <div
+        class="bg-white dark:bg-gray-800 rounded-lg shadow-xl p-4 max-w-xs slide-in-bottom"
+      >
+        <div class="flex items-center justify-between mb-2">
+          <h3 class="font-bold text-gray-800 dark:text-white">
+            <i class="fas fa-language mr-2 text-accent"></i>
+            Language Changed
+          </h3>
+          <button
+            onclick="closeTranslationPopup()"
+            class="text-gray-500 hover:text-gray-700 dark:hover:text-gray-300"
+          >
+            <i class="fas fa-times"></i>
+          </button>
+        </div>
+        <p class="text-sm text-gray-600 dark:text-gray-400" id="popupMessage">
+          Language changed to English
+        </p>
+      </div>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="fixed top-0 w-full z-50 glass-effect py-4 shadow-sm">
+      <div class="container mx-auto px-4 sm:px-6">
+        <div class="flex items-center justify-between">
+          <a href="#home" class="flex items-center space-x-3 group">
+            <div
+              class="w-10 h-10 rounded-lg bg-gradient-to-br from-accent to-accent-light flex items-center justify-center dark:from-accent-dark dark:to-accent"
+            >
+              <i class="fas fa-lock text-white text-lg"></i>
+            </div>
+            <span class="text-xl font-bold tracking-tight font-serif">
+              <span data-en="Classical" data-kh="បុរាណ">Classical</span>
+              <span class="text-accent dark:text-accent-light">
+                <span data-en="Cryptography" data-kh="គ្រីបតូក្រាហ្វី"
+                  >Cryptography</span
+                >
+              </span>
+            </span>
+          </a>
+
+          <div class="flex items-center space-x-4 sm:space-x-8">
+            <!-- Desktop Menu -->
+            <div class="hidden md:flex items-center space-x-6 lg:space-x-8">
+              <a
+                href="#home"
+                class="text-sm font-medium hover:text-accent dark:hover:text-accent-light transition-colors relative group"
+              >
+                <span data-en="Home" data-kh="ទំព័រដើម">Home</span>
+                <span
+                  class="absolute -bottom-1 left-0 w-0 h-0.5 bg-accent dark:bg-accent-light group-hover:w-full transition-all duration-300"
+                ></span>
+              </a>
+              <a
+                href="#history"
+                class="text-sm font-medium hover:text-accent dark:hover:text-accent-light transition-colors relative group"
+              >
+                <span data-en="History" data-kh="ប្រវត្តិសាស្រ្ត">History</span>
+                <span
+                  class="absolute -bottom-1 left-0 w-0 h-0.5 bg-accent dark:bg-accent-light group-hover:w-full transition-all duration-300"
+                ></span>
+              </a>
+              <a
+                href="#caesar"
+                class="text-sm font-medium hover:text-accent dark:hover:text-accent-light transition-colors relative group"
+              >
+                <span data-en="Caesar" data-kh="ស៊ីសា">Caesar</span>
+                <span
+                  class="absolute -bottom-1 left-0 w-0 h-0.5 bg-accent dark:bg-accent-light group-hover:w-full transition-all duration-300"
+                ></span>
+              </a>
+              <a
+                href="#affine"
+                class="text-sm font-medium hover:text-accent dark:hover:text-accent-light transition-colors relative group"
+              >
+                <span data-en="Affine" data-kh="អាហ្វីន">Affine</span>
+                <span
+                  class="absolute -bottom-1 left-0 w-0 h-0.5 bg-accent dark:bg-accent-light group-hover:w-full transition-all duration-300"
+                ></span>
+              </a>
+              <a
+                href="#transposition"
+                class="text-sm font-medium hover:text-accent dark:hover:text-accent-light transition-colors relative group"
+              >
+                <span data-en="Transposition" data-kh="ត្រង់ស្ប៉ូស៊ីសិន"
+                  >Transposition</span
+                >
+                <span
+                  class="absolute -bottom-1 left-0 w-0 h-0.5 bg-accent dark:bg-accent-light group-hover:w-full transition-all duration-300"
+                ></span>
+              </a>
+              <a
+                href="#rsa"
+                class="text-sm font-medium hover:text-accent dark:hover:text-accent-light transition-colors relative group"
+              >
+                <span data-en="RSA" data-kh="RSA">RSA</span>
+                <span
+                  class="absolute -bottom-1 left-0 w-0 h-0.5 bg-accent dark:bg-accent-light group-hover:w-full transition-all duration-300"
+                ></span>
+              </a>
+              <a
+                href="#about"
+                class="text-sm font-medium hover:text-accent dark:hover:text-accent-light transition-colors relative group"
+              >
+                <span data-en="About" data-kh="អំពី">About</span>
+                <span
+                  class="absolute -bottom-1 left-0 w-0 h-0.5 bg-accent dark:bg-accent-light group-hover:w-full transition-all duration-300"
+                ></span>
+              </a>
+            </div>
+
+            <!-- Language Toggle -->
+            <div
+              class="relative inline-block w-16 align-middle select-none mr-2"
+            >
+              <input
+                type="checkbox"
+                name="languageToggle"
+                id="languageToggle"
+                class="toggle-checkbox absolute block w-6 h-6 rounded-full bg-white border-4 appearance-none cursor-pointer right-8 checked:right-0 transition-all duration-300"
+              />
+              <label
+                for="languageToggle"
+                class="toggle-label block overflow-hidden h-6 rounded-full bg-gray-300 dark:bg-gray-700 cursor-pointer transition-all duration-300"
+              ></label>
+              <div class="absolute left-1 top-1 text-blue-500 text-sm">
+                <span class="text-xs font-bold">KH</span>
+              </div>
+              <div class="absolute right-1 top-1 text-gray-700 text-sm">
+                <span class="text-xs font-bold">EN</span>
+              </div>
+            </div>
+
+            <!-- Dark Mode Toggle -->
+            <div class="relative inline-block w-12 align-middle select-none">
+              <input
+                type="checkbox"
+                name="toggle"
+                id="darkModeToggle"
+                class="toggle-checkbox absolute block w-6 h-6 rounded-full bg-white border-4 appearance-none cursor-pointer right-6 checked:right-0 transition-all duration-300"
+              />
+              <label
+                for="darkModeToggle"
+                class="toggle-label block overflow-hidden h-6 rounded-full bg-gray-300 dark:bg-gray-700 cursor-pointer transition-all duration-300"
+              ></label>
+              <div class="absolute left-1 top-1 text-yellow-500 text-sm">
+                <i class="fas fa-sun"></i>
+              </div>
+              <div class="absolute right-1 top-1 text-gray-700 text-sm">
+                <i class="fas fa-moon"></i>
+              </div>
+            </div>
+
+            <!-- Mobile Menu Button -->
+            <button
+              id="mobileMenuBtn"
+              class="md:hidden p-2 rounded-lg bg-gray-200 dark:bg-gray-800 hover:bg-gray-300 dark:hover:bg-gray-700 transition-colors"
+            >
+              <i class="fas fa-bars"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Mobile Menu -->
+        <div id="mobileMenu" class="md:hidden mt-4 hidden">
+          <div class="flex flex-col space-y-4 py-4">
+            <a
+              href="#home"
+              class="text-sm font-medium hover:text-accent dark:hover:text-accent-light transition-colors py-2"
+              ><span data-en="Home" data-kh="ទំព័រដើម">Home</span></a
+            >
+            <a
+              href="#history"
+              class="text-sm font-medium hover:text-accent dark:hover:text-accent-light transition-colors py-2"
+              ><span data-en="History" data-kh="ប្រវត្តិសាស្ត្រ"
+                >History</span
+              ></a
+            >
+            <a
+              href="#caesar"
+              class="text-sm font-medium hover:text-accent dark:hover:text-accent-light transition-colors py-2"
+              ><span data-en="Caesar" data-kh="ស៊ីសា">Caesar</span></a
+            >
+            <a
+              href="#affine"
+              class="text-sm font-medium hover:text-accent dark:hover:text-accent-light transition-colors py-2"
+              ><span data-en="Affine" data-kh="អាហ្វីន">Affine</span></a
+            >
+            <a
+              href="#transposition"
+              class="text-sm font-medium hover:text-accent dark:hover:text-accent-light transition-colors py-2"
+              ><span data-en="Transposition" data-kh="ត្រង់ស្ប៉ូស៊ីសិន"
+                >Transposition</span
+              ></a
+            >
+            <a
+              href="#rsa"
+              class="text-sm font-medium hover:text-accent dark:hover:text-accent-light transition-colors py-2"
+              ><span data-en="RSA" data-kh="RSA">RSA</span></a
+            >
+            <a
+              href="#about"
+              class="text-sm font-medium hover:text-accent dark:hover:text-accent-light transition-colors py-2"
+              ><span data-en="About" data-kh="អំពី">About</span></a
+            >
+          </div>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section id="home" class="min-h-screen relative overflow-hidden pt-20">
+      <!-- Background Elements -->
+      <div
+        class="absolute inset-0 bg-gradient-to-br from-gray-50 to-blue-50 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900"
+      ></div>
+      <div
+        class="absolute top-1/4 left-1/4 w-64 h-64 rounded-full bg-accent/10 blur-3xl dark:bg-accent/20"
+      ></div>
+      <div
+        class="absolute bottom-1/4 right-1/4 w-96 h-96 rounded-full bg-blue-50/50 blur-3xl dark:bg-accent/10"
+      ></div>
+
+      <div class="container mx-auto px-4 sm:px-6 py-12 md:py-20 relative z-10">
+        <div class="max-w-4xl mx-auto text-center">
+          <div
+            class="inline-block mb-4 sm:mb-6 px-3 sm:px-4 py-1 sm:py-2 rounded-full bg-accent/10 border border-accent/20 dark:bg-accent/20"
+          >
+            <span
+              class="text-xs sm:text-sm font-code text-accent dark:text-accent-light"
+            >
+              <span
+                data-en="Ancient Cryptography"
+                data-kh="គ្រីបតូក្រាហ្វីបុរាណ"
+                >Ancient Cryptography</span
+              >
+            </span>
+          </div>
+
+          <h1
+            class="text-3xl sm:text-4xl md:text-5xl lg:text-7xl font-bold mb-4 sm:mb-6"
+          >
+            <span class="gradient-text font-serif">
+              <span data-en="Classical Ciphers" data-kh="ស៊ីផ័របុរាណ"
+                >Classical Ciphers</span
+              >
+            </span>
+          </h1>
+
+          <p
+            class="text-base sm:text-lg md:text-xl text-gray-700 dark:text-gray-300 mb-6 sm:mb-8 max-w-3xl mx-auto leading-relaxed fade-in px-2"
+          >
+            <span
+              data-en="Explore the foundations of cryptography from Caesar to RSA"
+              data-kh="ស្វែងយល់ពីមូលដ្ឋានគ្រឹះនៃគ្រីបតូក្រាហ្វី ពីស៊ីសា ដល់ RSA"
+            >
+              Explore the foundations of cryptography from Caesar to RSA
+            </span>
+          </p>
+
+          <div
+            class="flex flex-col sm:flex-row gap-3 sm:gap-4 justify-center items-center mb-8 sm:mb-12 fade-in px-2"
+          >
+            <a
+              href="#caesar"
+              class="group relative px-6 sm:px-8 py-3 sm:py-4 bg-gradient-to-r from-accent to-accent-light rounded-lg font-medium text-white hover:shadow-xl transition-all duration-300 hover:scale-105 w-full sm:w-auto"
+            >
+              <span class="relative z-10">
+                <span data-en="Start Exploring" data-kh="ចាប់ផ្តើមស្វែងយល់"
+                  >Start Exploring</span
+                >
+              </span>
+              <div
+                class="absolute inset-0 rounded-lg bg-gradient-to-r from-accent-light to-accent opacity-0 group-hover:opacity-100 transition-opacity duration-300"
+              ></div>
+            </a>
+            <a
+              href="#history"
+              class="group px-6 sm:px-8 py-3 sm:py-4 border border-accent/30 rounded-lg font-medium hover:bg-accent/10 transition-all duration-300 w-full sm:w-auto"
+            >
+              <span class="flex items-center gap-2 justify-center">
+                <span data-en="Explore History" data-kh="ស្វែងយល់ប្រវត្តិ"
+                  >Explore History</span
+                >
+                <i
+                  class="fas fa-arrow-right group-hover:translate-x-1 transition-transform"
+                ></i>
+              </span>
+            </a>
+          </div>
+
+          <!-- Cipher Examples Grid -->
+          <div
+            class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mt-8 fade-in"
+          >
+            <div
+              class="glass-effect rounded-lg p-3 sm:p-4 text-center cipher-card"
+            >
+              <div class="text-accent dark:text-accent-light text-xl mb-2">
+                <i class="fas fa-arrow-right"></i>
+              </div>
+              <div class="font-code text-sm text-gray-600 dark:text-gray-400">
+                Caesar
+              </div>
+              <div class="font-code text-lg font-bold">HELLO → KHOOR</div>
+            </div>
+            <div
+              class="glass-effect rounded-lg p-3 sm:p-4 text-center cipher-card"
+            >
+              <div class="text-accent dark:text-accent-light text-xl mb-2">
+                <i class="fas fa-chart-line"></i>
+              </div>
+              <div class="font-code text-sm text-gray-600 dark:text-gray-400">
+                Affine
+              </div>
+              <div class="font-code text-lg font-bold">HELLO → KHOOR</div>
+            </div>
+            <div
+              class="glass-effect rounded-lg p-3 sm:p-4 text-center cipher-card"
+            >
+              <div class="text-accent dark:text-accent-light text-xl mb-2">
+                <i class="fas fa-table"></i>
+              </div>
+              <div class="font-code text-sm text-gray-600 dark:text-gray-400">
+                Transposition
+              </div>
+              <div class="font-code text-lg font-bold">HELLO → HLOEL</div>
+            </div>
+            <div
+              class="glass-effect rounded-lg p-3 sm:p-4 text-center cipher-card"
+            >
+              <div class="text-accent dark:text-accent-light text-xl mb-2">
+                <i class="fas fa-lock"></i>
+              </div>
+              <div class="font-code text-sm text-gray-600 dark:text-gray-400">
+                RSA
+              </div>
+              <div class="font-code text-lg font-bold">HELLO → 32 25 50</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- History & Information Section - Enhanced with Visuals -->
+    <section
+      id="history"
+      class="py-12 sm:py-16 md:py-20 bg-gray-100 dark:bg-gray-800"
+    >
+      <div class="container mx-auto px-4 sm:px-6">
+        <div class="max-w-6xl mx-auto">
+          <div class="text-center mb-12">
+            <h2
+              class="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold mb-4 sm:mb-6"
+            >
+              <span data-en="Evolution of" data-kh="ការវិវត្តន៍នៃ"
+                >Evolution of</span
+              >
+              <span class="gradient-text">
+                <span data-en="Cryptography" data-kh="គ្រីបតូក្រាហ្វី"
+                  >Cryptography</span
+                >
+              </span>
+            </h2>
+            <p
+              class="text-base sm:text-lg md:text-xl text-gray-600 dark:text-gray-400 max-w-3xl mx-auto px-2"
+            >
+              <span
+                data-en="From simple substitution to modern public-key encryption"
+                data-kh="ពីការជំនួសសាមញ្ញ រហូតដល់គ្រីបតូក្រាហ្វីសោសាធារណៈទំនើប"
+              >
+                From simple substitution to modern public-key encryption
+              </span>
+            </p>
+          </div>
+
+          <!-- Enhanced Timeline with Images and Videos -->
+          <div class="space-y-12">
+            <!-- Caesar Cipher Detailed Card -->
+            <div
+              class="bg-white dark:bg-gray-900 rounded-2xl shadow-xl overflow-hidden cipher-card fade-in"
+            >
+              <div class="grid md:grid-cols-2 gap-6">
+                <!-- Left Column - Text Content -->
+                <div class="p-6 md:p-8">
+                  <div class="flex items-center gap-3 mb-4">
+                    <div
+                      class="w-12 h-12 rounded-full bg-accent/20 flex items-center justify-center"
+                    >
+                      <span class="text-2xl font-bold text-accent">I</span>
+                    </div>
+                    <div>
+                      <h3 class="text-2xl md:text-3xl font-bold">
+                        <span class="gradient-text">100-44 BC</span>
+                      </h3>
+                      <p class="text-xl text-gray-600 dark:text-gray-400">
+                        <span data-en="Caesar Cipher" data-kh="ស៊ីសាស៊ីផ័រ"
+                          >Caesar Cipher</span
+                        >
+                      </p>
+                    </div>
+                  </div>
+
+                  <div class="space-y-4">
+                    <div class="flex items-start gap-3">
+                      <div
+                        class="w-8 h-8 rounded-full bg-accent/10 flex items-center justify-center flex-shrink-0 mt-1"
+                      >
+                        <i class="fas fa-user text-accent text-sm"></i>
+                      </div>
+                      <div>
+                        <p class="text-sm text-gray-500 dark:text-gray-400">
+                          <span data-en="Creator:" data-kh="អ្នកបង្កើត៖"
+                            >Creator:</span
+                          >
+                        </p>
+                        <p
+                          class="font-semibold text-gray-800 dark:text-gray-200"
+                        >
+                          <span data-en="Julius Caesar" data-kh="យូលីអូស ស៊ីសា"
+                            >Julius Caesar</span
+                          >
+                        </p>
+                      </div>
+                    </div>
+
+                    <div class="flex items-start gap-3">
+                      <div
+                        class="w-8 h-8 rounded-full bg-accent/10 flex items-center justify-center flex-shrink-0 mt-1"
+                      >
+                        <i class="fas fa-tag text-accent text-sm"></i>
+                      </div>
+                      <div>
+                        <p class="text-sm text-gray-500 dark:text-gray-400">
+                          <span data-en="Type:" data-kh="ប្រភេទ៖">Type:</span>
+                        </p>
+                        <p
+                          class="font-semibold text-gray-800 dark:text-gray-200"
+                        >
+                          <span
+                            data-en="Substitution cipher (shift by 3)"
+                            data-kh="ស៊ីផ័រជំនួស (ផ្លាស់ប្តូរ ៣)"
+                          >
+                            Substitution cipher (shift by 3)
+                          </span>
+                        </p>
+                      </div>
+                    </div>
+
+                    <div class="prose dark:prose-invert max-w-none">
+                      <p
+                        class="text-gray-600 dark:text-gray-400 leading-relaxed"
+                      >
+                        <span
+                          data-en="The first documented military use of cryptography. Each letter is shifted by a fixed number of positions in the alphabet. With only 25 possible keys, it's vulnerable to brute force attacks."
+                          data-kh="ការប្រើប្រាស់គ្រីបតូក្រាហ្វីយោធាដំបូងគេដែលត្រូវបានកត់ត្រា។ អក្សរនីមួយៗត្រូវបានផ្លាស់ប្តូរដោយចំនួនទីតាំងថេរក្នុងអក្ខរក្រម។ ដោយមានតែ ២៥ កូនសោដែលអាចធ្វើទៅបាន វាងាយរងការវាយប្រហារដោយកម្លាំងដុត។"
+                        >
+                          The first documented military use of cryptography.
+                          Each letter is shifted by a fixed number of positions
+                          in the alphabet. With only 25 possible keys, it's
+                          vulnerable to brute force attacks.
+                        </span>
+                      </p>
+                    </div>
+
+                    <!-- Additional Information -->
+                    <div class="info-grid">
+                      <div class="info-card">
+                        <i class="fas fa-calculator text-accent mb-2"></i>
+                        <h5 class="font-bold text-sm mb-1">
+                          Mathematical Formula
+                        </h5>
+                        <p class="font-code text-xs">E(x) = (x + k) mod 26</p>
+                        <p class="font-code text-xs">D(x) = (x - k) mod 26</p>
+                      </div>
+                      <div class="info-card">
+                        <i class="fas fa-key text-accent mb-2"></i>
+                        <h5 class="font-bold text-sm mb-1">Key Space</h5>
+                        <p class="text-xs">25 possible keys</p>
+                        <p class="text-xs text-gray-500">(excluding 0)</p>
+                      </div>
+                      <div class="info-card">
+                        <i class="fas fa-shield-alt text-accent mb-2"></i>
+                        <h5 class="font-bold text-sm mb-1">Security Level</h5>
+                        <p class="text-xs">Very Low</p>
+                        <p class="text-xs text-gray-500">
+                          Broken by brute force
+                        </p>
+                      </div>
+                    </div>
+
+                    <!-- Step-by-step example -->
+                    <div
+                      class="mt-4 p-4 bg-gray-50 dark:bg-gray-800 rounded-lg"
+                    >
+                      <h4
+                        class="font-bold text-accent mb-2 flex items-center gap-2"
+                      >
+                        <i class="fas fa-calculator"></i>
+                        <span
+                          data-en="Example: HELLO → KHOOR"
+                          data-kh="ឧទាហរណ៍៖ HELLO → KHOOR"
+                        >
+                          Example: HELLO → KHOOR
+                        </span>
+                      </h4>
+                      <div class="grid grid-cols-5 gap-2 text-xs font-code">
+                        <div class="text-gray-500">H(7) → K(10)</div>
+                        <div class="text-gray-500">E(4) → H(7)</div>
+                        <div class="text-gray-500">L(11) → O(14)</div>
+                        <div class="text-gray-500">L(11) → O(14)</div>
+                        <div class="text-gray-500">O(14) → R(17)</div>
+                      </div>
+                    </div>
+
+                    <!-- Quick Link Button - MOVED INSIDE Left Column -->
+                    <div class="mt-4 text-center">
+                      <a
+                        href="#caesar"
+                        class="inline-flex items-center gap-2 text-sm text-accent hover:text-accent-light transition-colors"
+                      >
+                        <i class="fas fa-arrow-right"></i>
+                        <span
+                          data-en="Try Caesar Cipher"
+                          data-kh="សាកល្បងស៊ីសាស៊ីផ័រ"
+                          >Try Caesar Cipher</span
+                        >
+                      </a>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Right Column - Image and Video (FIXED SIZES) -->
+                <div
+                  class="relative bg-gradient-to-br from-accent/5 to-purple-500/5 p-6 md:p-8"
+                >
+                  <!-- Caesar Bust Image - Fixed with aspect-video -->
+                  <div
+                    class="rounded-xl overflow-hidden shadow-lg mb-4 w-full aspect-video"
+                  >
+                    <img
+                      src="image/ok.png"
+                      alt="Julius Caesar Bust"
+                      class="w-full h-full object-cover hover:scale-105 transition-transform duration-500"
+                      onerror="
+                        this.src =
+                          'https://via.placeholder.com/800x400?text=Caesar+Cipher'
+                      "
+                    />
+                  </div>
+                  <p
+                    class="text-xs text-center text-gray-500 dark:text-gray-400 mt-1 mb-4"
+                  >
+                    <span
+                      data-en="Caesar Cipher Decoder Ring"
+                      data-kh="កងចក្រសម្រាប់បំបែកកូដសេសារ"
+                    >
+                      Caesar Cipher Decoder Ring
+                    </span>
+                  </p>
+
+                  <!-- YouTube Video Tutorial - Fixed size -->
+                  <div
+                    class="rounded-xl overflow-hidden shadow-lg bg-black w-full aspect-video"
+                  >
+                    <iframe
+                      width="100%"
+                      height="100%"
+                      src="https://www.youtube.com/embed/sMOZf4GN3oc"
+                      title="Caesar Cipher Explained"
+                      frameborder="0"
+                      allow="
+                        accelerometer;
+                        autoplay;
+                        clipboard-write;
+                        encrypted-media;
+                        gyroscope;
+                        picture-in-picture;
+                      "
+                      allowfullscreen
+                      class="w-full h-full"
+                    ></iframe>
+                  </div>
+                  <p
+                    class="text-xs text-center text-gray-500 dark:text-gray-400 mt-1"
+                  >
+                    <span
+                      data-en="How Caesar Cipher works"
+                      data-kh="របៀបដែលស៊ីសាស៊ីផ័រដំណើរការ"
+                    >
+                      How Caesar Cipher works
+                    </span>
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Affine Cipher Detailed Card -->
+            <div
+              class="bg-white dark:bg-gray-900 rounded-2xl shadow-xl overflow-hidden cipher-card fade-in"
+            >
+              <div class="grid md:grid-cols-2 gap-6">
+                <!-- Left Column - Image and Video -->
+                <div
+                  class="relative bg-gradient-to-br from-accent/5 to-purple-500/5 p-6 md:p-8 order-2 md:order-1"
+                >
+                  <!-- Arab Mathematicians Image -->
+                  <div
+                    class="rounded-xl overflow-hidden shadow-lg mb-4 w-full aspect-video"
+                  >
+                    <img
+                      src="image/affine.png"
+                      alt="Arab Mathematician Al-Khwarizmi"
+                      class="w-full h-full object-cover hover:scale-105 transition-transform duration-500"
+                      onerror="
+                        this.src =
+                          'https://via.placeholder.com/800x400?text=Arab+Mathematicians'
+                      "
+                    />
+                  </div>
+                  <p
+                    class="text-xs text-center text-gray-500 dark:text-gray-400 mt-1 mb-4"
+                  >
+                    <span
+                      data-en="Al-Khwarizmi - Father of Algebra"
+                      data-kh="អាល់ខារីហ្សមី - បិតាពិជគណិត"
+                    >
+                      Al-Khwarizmi - Father of Algebra
+                    </span>
+                  </p>
+
+                  <!-- YouTube Video Tutorial -->
+                  <div
+                    class="rounded-xl overflow-hidden shadow-lg bg-black w-full aspect-video"
+                  >
+                    <iframe
+                      width="100%"
+                      height="100%"
+                      src="https://www.youtube.com/embed/sr0LDJI98sY"
+                      title="Affine Cipher Explained"
+                      frameborder="0"
+                      allow="
+                        accelerometer;
+                        autoplay;
+                        clipboard-write;
+                        encrypted-media;
+                        gyroscope;
+                        picture-in-picture;
+                      "
+                      allowfullscreen
+                      class="w-full h-full"
+                    ></iframe>
+                  </div>
+                  <p
+                    class="text-xs text-center text-gray-500 dark:text-gray-400 mt-1"
+                  >
+                    <span
+                      data-en="How Affine Cipher works"
+                      data-kh="របៀបដែលអាហ្វីនស៊ីផ័រដំណើរការ"
+                    >
+                      How Affine Cipher works
+                    </span>
+                  </p>
+                </div>
+
+                <!-- Right Column - Text Content -->
+                <div class="p-6 md:p-8 order-1 md:order-2">
+                  <div class="flex items-center gap-3 mb-4">
+                    <div
+                      class="w-12 h-12 rounded-full bg-accent/20 flex items-center justify-center"
+                    >
+                      <span class="text-2xl font-bold text-accent">II</span>
+                    </div>
+                    <div>
+                      <h3 class="text-2xl md:text-3xl font-bold">
+                        <span class="gradient-text">8th Century</span>
+                      </h3>
+                      <p class="text-xl text-gray-600 dark:text-gray-400">
+                        <span data-en="Affine Cipher" data-kh="អាហ្វីនស៊ីផ័រ"
+                          >Affine Cipher</span
+                        >
+                      </p>
+                    </div>
+                  </div>
+
+                  <div class="space-y-4">
+                    <div class="flex items-start gap-3">
+                      <div
+                        class="w-8 h-8 rounded-full bg-accent/10 flex items-center justify-center flex-shrink-0 mt-1"
+                      >
+                        <i class="fas fa-users text-accent text-sm"></i>
+                      </div>
+                      <div>
+                        <p class="text-sm text-gray-500 dark:text-gray-400">
+                          <span data-en="Developed by:" data-kh="បង្កើតដោយ៖"
+                            >Developed by:</span
+                          >
+                        </p>
+                        <p
+                          class="font-semibold text-gray-800 dark:text-gray-200"
+                        >
+                          <span
+                            data-en="Arab mathematicians"
+                            data-kh="គណិតវិទូអារ៉ាប់"
+                          >
+                            Arab mathematicians
+                          </span>
+                        </p>
+                      </div>
+                    </div>
+
+                    <div class="flex items-start gap-3">
+                      <div
+                        class="w-8 h-8 rounded-full bg-accent/10 flex items-center justify-center flex-shrink-0 mt-1"
+                      >
+                        <i
+                          class="fas fa-square-root-alt text-accent text-sm"
+                        ></i>
+                      </div>
+                      <div>
+                        <p class="text-sm text-gray-500 dark:text-gray-400">
+                          <span data-en="Formula:" data-kh="រូបមន្ត៖"
+                            >Formula:</span
+                          >
+                        </p>
+                        <p
+                          class="font-semibold text-gray-800 dark:text-gray-200 font-code"
+                        >
+                          E(x) = (ax + b) mod 26
+                        </p>
+                      </div>
+                    </div>
+
+                    <div class="prose dark:prose-invert max-w-none">
+                      <p
+                        class="text-gray-600 dark:text-gray-400 leading-relaxed"
+                      >
+                        <span
+                          data-en="An enhancement of the Caesar cipher using linear transformation. Requires the multiplier 'a' to be coprime with 26 for decryption to work. Provides 312 possible keys - significantly more than Caesar."
+                          data-kh="ការកែលម្អស៊ីសាស៊ីផ័រដោយប្រើការបម្លែងលីនេអ៊ែរ។ តម្រូវឱ្យមេគុណ 'a' ត្រូវតែជាចំនួនបឋមជាមួយ ២៦ ដើម្បីឱ្យការឌិគ្រីបដំណើរការ។ ផ្តល់នូវកូនសោ ៣១២ ដែលអាចធ្វើទៅបាន - ច្រើនជាងស៊ីសា។"
+                        >
+                          An enhancement of the Caesar cipher using linear
+                          transformation. Requires the multiplier 'a' to be
+                          coprime with 26 for decryption to work. Provides 312
+                          possible keys - significantly more than Caesar.
+                        </span>
+                      </p>
+                    </div>
+
+                    <!-- Additional Information -->
+                    <div class="info-grid">
+                      <div class="info-card">
+                        <i class="fas fa-calculator text-accent mb-2"></i>
+                        <h5 class="font-bold text-sm mb-1">Encryption</h5>
+                        <p class="font-code text-xs">E(x) = (ax + b) mod 26</p>
+                      </div>
+                      <div class="info-card">
+                        <i class="fas fa-calculator text-accent mb-2"></i>
+                        <h5 class="font-bold text-sm mb-1">Decryption</h5>
+                        <p class="font-code text-xs">
+                          D(x) = a⁻¹(y - b) mod 26
+                        </p>
+                      </div>
+                      <div class="info-card">
+                        <i class="fas fa-key text-accent mb-2"></i>
+                        <h5 class="font-bold text-sm mb-1">Key Space</h5>
+                        <p class="text-xs">12 × 26 = 312 keys</p>
+                      </div>
+                    </div>
+
+                    <!-- Valid values display -->
+                    <div
+                      class="mt-4 p-4 bg-gray-50 dark:bg-gray-800 rounded-lg"
+                    >
+                      <h4
+                        class="font-bold text-accent mb-2 flex items-center gap-2"
+                      >
+                        <i class="fas fa-check-circle"></i>
+                        <span
+                          data-en="Valid 'a' values:"
+                          data-kh="តម្លៃ 'a' ត្រឹមត្រូវ៖"
+                        >
+                          Valid 'a' values:
+                        </span>
+                      </h4>
+                      <div class="flex flex-wrap gap-2">
+                        <span
+                          class="px-2 py-1 bg-accent/10 text-accent rounded text-xs font-code"
+                          >1</span
+                        >
+                        <span
+                          class="px-2 py-1 bg-accent/10 text-accent rounded text-xs font-code"
+                          >3</span
+                        >
+                        <span
+                          class="px-2 py-1 bg-accent/10 text-accent rounded text-xs font-code"
+                          >5</span
+                        >
+                        <span
+                          class="px-2 py-1 bg-accent/10 text-accent rounded text-xs font-code"
+                          >7</span
+                        >
+                        <span
+                          class="px-2 py-1 bg-accent/10 text-accent rounded text-xs font-code"
+                          >9</span
+                        >
+                        <span
+                          class="px-2 py-1 bg-accent/10 text-accent rounded text-xs font-code"
+                          >11</span
+                        >
+                        <span
+                          class="px-2 py-1 bg-accent/10 text-accent rounded text-xs font-code"
+                          >15</span
+                        >
+                        <span
+                          class="px-2 py-1 bg-accent/10 text-accent rounded text-xs font-code"
+                          >17</span
+                        >
+                        <span
+                          class="px-2 py-1 bg-accent/10 text-accent rounded text-xs font-code"
+                          >19</span
+                        >
+                        <span
+                          class="px-2 py-1 bg-accent/10 text-accent rounded text-xs font-code"
+                          >21</span
+                        >
+                        <span
+                          class="px-2 py-1 bg-accent/10 text-accent rounded text-xs font-code"
+                          >23</span
+                        >
+                        <span
+                          class="px-2 py-1 bg-accent/10 text-accent rounded text-xs font-code"
+                          >25</span
+                        >
+                      </div>
+                    </div>
+
+                    <!-- Quick Link Button -->
+                    <div class="mt-4 text-center">
+                      <a
+                        href="#affine"
+                        class="inline-flex items-center gap-2 text-sm text-accent hover:text-accent-light transition-colors"
+                      >
+                        <i class="fas fa-arrow-right"></i>
+                        <span
+                          data-en="Try Affine Cipher"
+                          data-kh="សាកល្បងអាហ្វីនស៊ីផ័រ"
+                          >Try Affine Cipher</span
+                        >
+                      </a>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Transposition Cipher Detailed Card -->
+            <div
+              class="bg-white dark:bg-gray-900 rounded-2xl shadow-xl overflow-hidden cipher-card fade-in"
+            >
+              <div class="grid md:grid-cols-2 gap-6">
+                <!-- Left Column - Text Content -->
+                <div class="p-6 md:p-8">
+                  <div class="flex items-center gap-3 mb-4">
+                    <div
+                      class="w-12 h-12 rounded-full bg-accent/20 flex items-center justify-center"
+                    >
+                      <span class="text-2xl font-bold text-accent">III</span>
+                    </div>
+                    <div>
+                      <h3 class="text-2xl md:text-3xl font-bold">
+                        <span class="gradient-text">16th-17th Century</span>
+                      </h3>
+                      <p class="text-xl text-gray-600 dark:text-gray-400">
+                        <span
+                          data-en="Transposition Ciphers"
+                          data-kh="ត្រង់ស្ប៉ូស៊ីសិនស៊ីផ័រ"
+                          >Transposition Ciphers</span
+                        >
+                      </p>
+                    </div>
+                  </div>
+
+                  <div class="space-y-4">
+                    <div class="flex items-start gap-3">
+                      <div
+                        class="w-8 h-8 rounded-full bg-accent/10 flex items-center justify-center flex-shrink-0 mt-1"
+                      >
+                        <i class="fas fa-landmark text-accent text-sm"></i>
+                      </div>
+                      <div>
+                        <p class="text-sm text-gray-500 dark:text-gray-400">
+                          <span data-en="Used by:" data-kh="ប្រើដោយ៖"
+                            >Used by:</span
+                          >
+                        </p>
+                        <p
+                          class="font-semibold text-gray-800 dark:text-gray-200"
+                        >
+                          <span
+                            data-en="European diplomats and military"
+                            data-kh="អ្នកការទូត និងយោធាអឺរ៉ុប"
+                          >
+                            European diplomats and military
+                          </span>
+                        </p>
+                      </div>
+                    </div>
+
+                    <div class="flex items-start gap-3">
+                      <div
+                        class="w-8 h-8 rounded-full bg-accent/10 flex items-center justify-center flex-shrink-0 mt-1"
+                      >
+                        <i class="fas fa-table text-accent text-sm"></i>
+                      </div>
+                      <div>
+                        <p class="text-sm text-gray-500 dark:text-gray-400">
+                          <span data-en="Types:" data-kh="ប្រភេទ៖">Types:</span>
+                        </p>
+                        <p
+                          class="font-semibold text-gray-800 dark:text-gray-200"
+                        >
+                          <span
+                            data-en="Rail Fence, Columnar"
+                            data-kh="Rail Fence, Columnar"
+                          >
+                            Rail Fence, Columnar
+                          </span>
+                        </p>
+                      </div>
+                    </div>
+
+                    <div class="prose dark:prose-invert max-w-none">
+                      <p
+                        class="text-gray-600 dark:text-gray-400 leading-relaxed"
+                      >
+                        <span
+                          data-en="Instead of replacing letters, transposition ciphers rearrange them according to a pattern. The Rail Fence cipher writes letters diagonally, while columnar transposition uses a grid and reads columns in a specific order."
+                          data-kh="ជំនួសឱ្យការជំនួសអក្សរ ត្រង់ស្ប៉ូស៊ីសិនស៊ីផ័ររៀបចំពួកវាឡើងវិញតាមគំរូ។ Rail Fence cipher សរសេរអក្សរតាមអង្កត់ទ្រូង ចំណែក columnar transposition ប្រើក្រឡាចត្រង្គ និងអានជួរឈរតាមលំដាប់ជាក់លាក់។"
+                        >
+                          Instead of replacing letters, transposition ciphers
+                          rearrange them according to a pattern. The Rail Fence
+                          cipher writes letters diagonally, while columnar
+                          transposition uses a grid and reads columns in a
+                          specific order.
+                        </span>
+                      </p>
+                    </div>
+
+                    <!-- Additional Information -->
+                    <div class="info-grid">
+                      <div class="info-card">
+                        <i class="fas fa-train text-accent mb-2"></i>
+                        <h5 class="font-bold text-sm mb-1">Rail Fence</h5>
+                        <p class="text-xs">Writes letters in zigzag pattern</p>
+                        <p class="font-code text-xs mt-1">
+                          Example (3 rails): HELLO → HOLEL
+                        </p>
+                      </div>
+                      <div class="info-card">
+                        <i class="fas fa-table text-accent mb-2"></i>
+                        <h5 class="font-bold text-sm mb-1">Columnar</h5>
+                        <p class="text-xs">Uses grid and key order</p>
+                        <p class="font-code text-xs mt-1">Key: 3,1,4,2</p>
+                      </div>
+                      <div class="info-card">
+                        <i class="fas fa-key text-accent mb-2"></i>
+                        <h5 class="font-bold text-sm mb-1">Key Space</h5>
+                        <p class="text-xs">Varies with length</p>
+                        <p class="text-xs">n! possible permutations</p>
+                      </div>
+                    </div>
+
+                    <!-- Rail Fence Example -->
+                    <div
+                      class="mt-4 p-4 bg-gray-50 dark:bg-gray-800 rounded-lg"
+                    >
+                      <h4
+                        class="font-bold text-accent mb-2 flex items-center gap-2"
+                      >
+                        <i class="fas fa-train"></i>
+                        <span
+                          data-en="Rail Fence Example (3 rails):"
+                          data-kh="ឧទាហរណ៍ Rail Fence (៣ ផ្លូវ)៖"
+                        >
+                          Rail Fence Example (3 rails):
+                        </span>
+                      </h4>
+                      <div class="font-code text-xs">
+                        <div class="text-gray-500">
+                          HELLO WORLD → H O L → HOLELWRDLO
+                        </div>
+                        <div class="text-accent mt-1">
+                          Pattern: H . . . O . . . L
+                        </div>
+                      </div>
+                    </div>
+
+                    <!-- Quick Link Button -->
+                    <div class="mt-4 text-center">
+                      <a
+                        href="#transposition"
+                        class="inline-flex items-center gap-2 text-sm text-accent hover:text-accent-light transition-colors"
+                      >
+                        <i class="fas fa-arrow-right"></i>
+                        <span
+                          data-en="Try Transposition Cipher"
+                          data-kh="សាកល្បងត្រង់ស្ប៉ូស៊ីសិនស៊ីផ័រ"
+                        >
+                          Try Transposition Cipher
+                        </span>
+                      </a>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Right Column - Image and Video -->
+                <div
+                  class="relative bg-gradient-to-br from-accent/5 to-purple-500/5 p-6 md:p-8"
+                >
+                  <!-- Image -->
+                  <div
+                    class="rounded-xl overflow-hidden shadow-lg mb-4 w-full aspect-video"
+                  >
+                    <img
+                      src="Image/Transpon Cipher.png"
+                      alt="Transposition Cipher Diagram"
+                      class="w-full h-full object-cover hover:scale-105 transition-transform duration-500"
+                      onerror="
+                        this.src =
+                          'https://via.placeholder.com/800x400?text=Transposition+Cipher'
+                      "
+                    />
+                  </div>
+                  <p
+                    class="text-xs text-center text-gray-500 dark:text-gray-400 mt-1 mb-4"
+                  >
+                    <span
+                      data-en="Transposition Cipher Visualization"
+                      data-kh="រូបភាពត្រង់ស្ប៉ូស៊ីសិន"
+                    >
+                      Transposition Cipher Visualization
+                    </span>
+                  </p>
+
+                  <!-- Video -->
+                  <div
+                    class="rounded-xl overflow-hidden shadow-lg bg-black w-full aspect-video"
+                  >
+                    <iframe
+                      width="100%"
+                      height="100%"
+                      src="https://www.youtube.com/embed/bcyUJK1BvHw"
+                      title="Transposition Cipher Explained"
+                      frameborder="0"
+                      allow="
+                        accelerometer;
+                        autoplay;
+                        clipboard-write;
+                        encrypted-media;
+                        gyroscope;
+                        picture-in-picture;
+                      "
+                      allowfullscreen
+                      class="w-full h-full"
+                    ></iframe>
+                  </div>
+                  <p
+                    class="text-xs text-center text-gray-500 dark:text-gray-400 mt-1"
+                  >
+                    <span
+                      data-en="How Transposition Ciphers work"
+                      data-kh="របៀបដែលត្រង់ស្ប៉ូស៊ីសិនស៊ីផ័រដំណើរការ"
+                    >
+                      How Transposition Ciphers work
+                    </span>
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <!-- RSA Cryptography Detailed Card -->
+            <div
+              class="bg-white dark:bg-gray-900 rounded-2xl shadow-xl overflow-hidden cipher-card fade-in"
+            >
+              <div class="grid md:grid-cols-2 gap-6">
+                <!-- Left Column - Image and Video (FIXED SIZES) -->
+                <div
+                  class="relative bg-gradient-to-br from-accent/5 to-purple-500/5 p-6 md:p-8 order-2 md:order-1"
+                >
+                  <!-- RSA Inventors Image - Fixed size with aspect-video -->
+                  <div
+                    class="rounded-xl overflow-hidden shadow-lg mb-4 w-full aspect-video"
+                  >
+                    <img
+                      src="Image/opop.png"
+                      alt="RSA Inventors - Rivest, Shamir, Adleman"
+                      class="w-full h-full object-cover hover:scale-105 transition-transform duration-500"
+                      onerror="
+                        this.src =
+                          'https://via.placeholder.com/800x400?text=RSA+Inventors'
+                      "
+                    />
+                  </div>
+                  <p
+                    class="text-xs text-center text-gray-500 dark:text-gray-400 mt-1 mb-4"
+                  >
+                    <span
+                      data-en="Rivest, Shamir, Adleman (MIT)"
+                      data-kh="រីវ៉េស, សាមីរ, អាដលមែន (MIT)"
+                    >
+                      Rivest, Shamir, Adleman (MIT)
+                    </span>
+                  </p>
+
+                  <!-- YouTube Video Tutorial - Fixed embed URL and size -->
+                  <div
+                    class="rounded-xl overflow-hidden shadow-lg bg-black w-full aspect-video"
+                  >
+                    <iframe
+                      width="100%"
+                      height="100%"
+                      src="https://www.youtube.com/embed/Pq8gNbvfaoM"
+                      title="RSA Cryptography Explained"
+                      frameborder="0"
+                      allow="
+                        accelerometer;
+                        autoplay;
+                        clipboard-write;
+                        encrypted-media;
+                        gyroscope;
+                        picture-in-picture;
+                      "
+                      allowfullscreen
+                      class="w-full h-full"
+                    ></iframe>
+                  </div>
+                  <p
+                    class="text-xs text-center text-gray-500 dark:text-gray-400 mt-1"
+                  >
+                    <span
+                      data-en="How RSA works"
+                      data-kh="របៀបដែល RSA ដំណើរការ"
+                    >
+                      How RSA works
+                    </span>
+                  </p>
+                </div>
+
+                <!-- Right Column - Text Content -->
+                <div class="p-6 md:p-8 order-1 md:order-2">
+                  <div class="flex items-center gap-3 mb-4">
+                    <div
+                      class="w-12 h-12 rounded-full bg-accent/20 flex items-center justify-center"
+                    >
+                      <span class="text-2xl font-bold text-accent">IV</span>
+                    </div>
+                    <div>
+                      <h3 class="text-2xl md:text-3xl font-bold">
+                        <span class="gradient-text">1977</span>
+                      </h3>
+                      <p class="text-xl text-gray-600 dark:text-gray-400">
+                        <span
+                          data-en="RSA Cryptography"
+                          data-kh="RSA គ្រីបតូក្រាហ្វី"
+                          >RSA Cryptography</span
+                        >
+                      </p>
+                    </div>
+                  </div>
+
+                  <div class="space-y-4">
+                    <div class="flex items-start gap-3">
+                      <div
+                        class="w-8 h-8 rounded-full bg-accent/10 flex items-center justify-center flex-shrink-0 mt-1"
+                      >
+                        <i class="fas fa-flask text-accent text-sm"></i>
+                      </div>
+                      <div>
+                        <p class="text-sm text-gray-500 dark:text-gray-400">
+                          <span data-en="Inventors:" data-kh="អ្នកបង្កើត៖"
+                            >Inventors:</span
+                          >
+                        </p>
+                        <p
+                          class="font-semibold text-gray-800 dark:text-gray-200"
+                        >
+                          <span
+                            data-en="Rivest, Shamir, Adleman (MIT)"
+                            data-kh="រីវ៉េស, សាមីរ, អាដលមែន (MIT)"
+                          >
+                            Rivest, Shamir, Adleman (MIT)
+                          </span>
+                        </p>
+                      </div>
+                    </div>
+
+                    <div class="flex items-start gap-3">
+                      <div
+                        class="w-8 h-8 rounded-full bg-accent/10 flex items-center justify-center flex-shrink-0 mt-1"
+                      >
+                        <i class="fas fa-key text-accent text-sm"></i>
+                      </div>
+                      <div>
+                        <p class="text-sm text-gray-500 dark:text-gray-400">
+                          <span data-en="Type:" data-kh="ប្រភេទ៖">Type:</span>
+                        </p>
+                        <p
+                          class="font-semibold text-gray-800 dark:text-gray-200"
+                        >
+                          <span
+                            data-en="Public-key cryptography"
+                            data-kh="គ្រីបតូក្រាហ្វីសោសាធារណៈ"
+                          >
+                            Public-key cryptography
+                          </span>
+                        </p>
+                      </div>
+                    </div>
+
+                    <div class="prose dark:prose-invert max-w-none">
+                      <p
+                        class="text-gray-600 dark:text-gray-400 leading-relaxed"
+                      >
+                        <span
+                          data-en="Revolutionary algorithm that uses two keys: public for encryption, private for decryption. Based on the practical difficulty of factoring large prime numbers. Forms the backbone of modern internet security (SSL/TLS)."
+                          data-kh="ក្បួនដោះស្រាយបដិវត្តន៍ដែលប្រើសោពីរ៖ សោសាធារណៈសម្រាប់អ៊ិនគ្រីប សោឯកជនសម្រាប់ឌិគ្រីប។ ផ្អែកលើការលំបាកជាក់ស្តែងនៃការដាក់កត្តាចំនួនបឋមធំៗ។ បង្កើតជាឆ្អឹងខ្នងនៃសុវត្ថិភាពអ៊ីនធឺណិតទំនើប (SSL/TLS)។"
+                        >
+                          Revolutionary algorithm that uses two keys: public for
+                          encryption, private for decryption. Based on the
+                          practical difficulty of factoring large prime numbers.
+                          Forms the backbone of modern internet security
+                          (SSL/TLS).
+                        </span>
+                      </p>
+                    </div>
+
+                    <!-- Additional Information -->
+                    <div class="info-grid">
+                      <div class="info-card">
+                        <i class="fas fa-calculator text-accent mb-2"></i>
+                        <h5 class="font-bold text-sm mb-1">Key Generation</h5>
+                        <p class="font-code text-xs">n = p × q</p>
+                        <p class="font-code text-xs">φ(n) = (p-1)(q-1)</p>
+                      </div>
+                      <div class="info-card">
+                        <i class="fas fa-lock text-accent mb-2"></i>
+                        <h5 class="font-bold text-sm mb-1">Encryption</h5>
+                        <p class="font-code text-xs">c = mᵉ mod n</p>
+                      </div>
+                      <div class="info-card">
+                        <i class="fas fa-unlock text-accent mb-2"></i>
+                        <h5 class="font-bold text-sm mb-1">Decryption</h5>
+                        <p class="font-code text-xs">m = cᵈ mod n</p>
+                      </div>
+                    </div>
+
+                    <!-- Key Example -->
+                    <div
+                      class="mt-4 p-4 bg-gray-50 dark:bg-gray-800 rounded-lg"
+                    >
+                      <h4
+                        class="font-bold text-accent mb-2 flex items-center gap-2"
+                      >
+                        <i class="fas fa-code"></i>
+                        <span data-en="Key Example:" data-kh="ឧទាហរណ៍សោ៖">
+                          Key Example:
+                        </span>
+                      </h4>
+                      <div class="grid grid-cols-2 gap-2 text-xs">
+                        <div class="p-2 bg-accent/10 rounded">
+                          <span class="text-gray-500">Public:</span>
+                          <span class="font-code text-accent block"
+                            >(3233, 17)</span
+                          >
+                        </div>
+                        <div
+                          class="p-2 bg-purple-100 dark:bg-purple-900/30 rounded"
+                        >
+                          <span class="text-gray-500">Private:</span>
+                          <span class="font-code text-purple-600 block"
+                            >(3233, 2753)</span
+                          >
+                        </div>
+                      </div>
+                      <p class="text-xs text-gray-500 mt-2">
+                        p=61, q=53, n=3233, φ=3120, e=17, d=2753
+                      </p>
+                    </div>
+
+                    <!-- Quick Link Button -->
+                    <div class="mt-4 text-center">
+                      <a
+                        href="#rsa"
+                        class="inline-flex items-center gap-2 text-sm text-accent hover:text-accent-light transition-colors"
+                      >
+                        <i class="fas fa-arrow-right"></i>
+                        <span data-en="Try RSA" data-kh="សាកល្បង RSA"
+                          >Try RSA</span
+                        >
+                      </a>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Historical Facts Grid -->
+          <div
+            class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 mt-12"
+          >
+            <div
+              class="bg-gradient-to-br from-white to-blue-50 dark:from-gray-900 dark:to-gray-800 rounded-xl p-4 sm:p-6 shadow-lg fade-in cipher-card"
+            >
+              <div
+                class="text-2xl sm:text-3xl text-accent dark:text-accent-light mb-2 sm:mb-3"
+              >
+                <i class="fas fa-calendar-alt"></i>
+              </div>
+              <h4 class="font-bold text-base sm:text-lg mb-1 sm:mb-2">
+                <span data-en="Caesar Era" data-kh="សម័យស៊ីសា">Caesar Era</span>
+              </h4>
+              <p class="text-xs sm:text-sm text-gray-600 dark:text-gray-400">
+                <span
+                  data-en="100-44 BC - Roman military communications"
+                  data-kh="១០០-៤៤ មុនគ.ស - ការទំនាក់ទំនងយោធារ៉ូម"
+                >
+                  100-44 BC - Roman military communications
+                </span>
+              </p>
+            </div>
+            <div
+              class="bg-gradient-to-br from-white to-blue-50 dark:from-gray-900 dark:to-gray-800 rounded-xl p-4 sm:p-6 shadow-lg fade-in cipher-card"
+            >
+              <div
+                class="text-2xl sm:text-3xl text-accent dark:text-accent-light mb-2 sm:mb-3"
+              >
+                <i class="fas fa-calculator"></i>
+              </div>
+              <h4 class="font-bold text-base sm:text-lg mb-1 sm:mb-2">
+                <span data-en="Affine Era" data-kh="សម័យអាហ្វីន"
+                  >Affine Era</span
+                >
+              </h4>
+              <p class="text-xs sm:text-sm text-gray-600 dark:text-gray-400">
+                <span
+                  data-en="8th Century - Arab mathematical innovations"
+                  data-kh="សតវត្សទី៨ - ការច្នៃប្រឌិតគណិតវិទ្យាអារ៉ាប់"
+                >
+                  8th Century - Arab mathematical innovations
+                </span>
+              </p>
+            </div>
+            <div
+              class="bg-gradient-to-br from-white to-blue-50 dark:from-gray-900 dark:to-gray-800 rounded-xl p-4 sm:p-6 shadow-lg fade-in cipher-card"
+            >
+              <div
+                class="text-2xl sm:text-3xl text-accent dark:text-accent-light mb-2 sm:mb-3"
+              >
+                <i class="fas fa-route"></i>
+              </div>
+              <h4 class="font-bold text-base sm:text-lg mb-1 sm:mb-2">
+                <span data-en="Transposition Era" data-kh="សម័យត្រង់ស្ប៉ូស៊ីសិន"
+                  >Transposition Era</span
+                >
+              </h4>
+              <p class="text-xs sm:text-sm text-gray-600 dark:text-gray-400">
+                <span
+                  data-en="16th-17th Century - European diplomatic ciphers"
+                  data-kh="សតវត្សទី១៦-១៧ - ស៊ីផ័រការទូតអឺរ៉ុប"
+                >
+                  16th-17th Century - European diplomatic ciphers
+                </span>
+              </p>
+            </div>
+            <div
+              class="bg-gradient-to-br from-white to-blue-50 dark:from-gray-900 dark:to-gray-800 rounded-xl p-4 sm:p-6 shadow-lg fade-in cipher-card"
+            >
+              <div
+                class="text-2xl sm:text-3xl text-accent dark:text-accent-light mb-2 sm:mb-3"
+              >
+                <i class="fas fa-globe"></i>
+              </div>
+              <h4 class="font-bold text-base sm:text-lg mb-1 sm:mb-2">
+                <span data-en="RSA Era" data-kh="សម័យ RSA">RSA Era</span>
+              </h4>
+              <p class="text-xs sm:text-sm text-gray-600 dark:text-gray-400">
+                <span
+                  data-en="1977-Present - Modern internet security"
+                  data-kh="១៩៧៧-បច្ចុប្បន្ន - សុវត្ថិភាពអ៊ីនធឺណិតទំនើប"
+                >
+                  1977-Present - Modern internet security
+                </span>
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Caesar Cipher Section -->
+    <section
+      id="caesar"
+      class="py-12 sm:py-16 md:py-20 bg-white dark:bg-gray-900"
+    >
+      <div class="container mx-auto px-4 sm:px-6">
+        <div class="max-w-4xl mx-auto">
+          <div class="text-center mb-8 sm:mb-12">
+            <h2
+              class="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold mb-4 sm:mb-6"
+            >
+              <span class="gradient-text">
+                <span data-en="Caesar" data-kh="ស៊ីសា">Caesar</span>
+              </span>
+              <span data-en="Cipher" data-kh="ស៊ីផ័រ">Cipher</span>
+            </h2>
+            <p
+              class="text-base sm:text-lg md:text-xl text-gray-600 dark:text-gray-400"
+            >
+              <span
+                data-en="Experience Caesar's encryption method firsthand"
+                data-kh="ជួបប្រទះវិធីសាស្ត្រអ៊ិនគ្រីបរបស់ស៊ីសាដោយផ្ទាល់"
+              >
+                Experience Caesar's encryption method firsthand
+              </span>
+            </p>
+          </div>
+
+          <div
+            class="bg-gray-50 dark:bg-gray-800 rounded-xl sm:rounded-2xl p-4 sm:p-6 md:p-8 shadow-lg"
+          >
+            <!-- Input -->
+            <div class="mb-6 sm:mb-8">
+              <label
+                class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2 sm:mb-3"
+              >
+                <span
+                  data-en="Plain Text to Encrypt"
+                  data-kh="អក្សរធម្មតាដើម្បីអ៊ិនគ្រីប"
+                  >Plain Text to Encrypt</span
+                >
+              </label>
+              <textarea
+                id="caesarInput"
+                placeholder="Enter your secret message here..."
+                class="w-full h-32 sm:h-40 p-3 sm:p-4 bg-white dark:bg-gray-700 rounded-lg border border-gray-300 dark:border-gray-600 focus:border-accent dark:focus:border-accent-light focus:ring-2 focus:ring-accent/50 dark:focus:ring-accent-light/50 focus:outline-none resize-none text-gray-900 dark:text-gray-100 font-code text-sm sm:text-base"
+              ></textarea>
+            </div>
+
+            <!-- Shift Control -->
+            <div class="mb-6 sm:mb-8">
+              <label
+                class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2 sm:mb-3"
+              >
+                <span
+                  data-en="Caesar's Shift Value"
+                  data-kh="តម្លៃផ្លាស់ប្តូររបស់ស៊ីសា"
+                  >Caesar's Shift Value</span
+                >
+              </label>
+              <div class="flex items-center justify-between gap-3 sm:gap-4">
+                <button
+                  onclick="decreaseShift()"
+                  class="w-10 h-10 sm:w-12 sm:h-12 rounded-lg bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 flex items-center justify-center hover:border-accent dark:hover:border-accent-light transition-colors"
+                >
+                  <i class="fas fa-minus text-sm"></i>
+                </button>
+
+                <div class="flex-1">
+                  <div class="text-center mb-1 sm:mb-2">
+                    <span
+                      id="caesarShiftValue"
+                      class="text-3xl sm:text-4xl font-bold text-accent dark:text-accent-light"
+                      >3</span
+                    >
+                    <span
+                      class="text-sm text-gray-600 dark:text-gray-400 ml-1 sm:ml-2"
+                    >
+                      <span data-en="positions" data-kh="ទីតាំង"
+                        >positions</span
+                      >
+                    </span>
+                  </div>
+                  <input
+                    type="range"
+                    id="caesarShiftSlider"
+                    min="1"
+                    max="25"
+                    value="3"
+                    class="w-full h-2 bg-gray-300 dark:bg-gray-600 rounded-lg appearance-none [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:h-4 sm:h-5 [&::-webkit-slider-thumb]:w-4 sm:w-5 [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-accent dark:[&::-webkit-slider-thumb]:bg-accent-light"
+                  />
+                </div>
+
+                <button
+                  onclick="increaseShift()"
+                  class="w-10 h-10 sm:w-12 sm:h-12 rounded-lg bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 flex items-center justify-center hover:border-accent dark:hover:border-accent-light transition-colors"
+                >
+                  <i class="fas fa-plus text-sm"></i>
+                </button>
+              </div>
+              <p
+                class="text-xs sm:text-sm text-gray-500 dark:text-gray-400 mt-1 sm:mt-2 text-center"
+              >
+                <span
+                  data-en="Caesar typically used a shift of 3 positions"
+                  data-kh="ស៊ីសាជាធម្មតាប្រើការផ្លាស់ប្តូរ ៣ ទីតាំង"
+                >
+                  Caesar typically used a shift of 3 positions
+                </span>
+              </p>
+            </div>
+
+            <!-- Brute Force Toggle -->
+            <div class="mb-6 sm:mb-8">
+              <div class="flex items-center justify-between">
+                <div>
+                  <h4
+                    class="font-medium text-gray-700 dark:text-gray-300 text-sm sm:text-base"
+                  >
+                    <span
+                      data-en="Brute Force Attack"
+                      data-kh="ការវាយប្រហារដោយកម្លាំងដុត"
+                      >Brute Force Attack</span
+                    >
+                  </h4>
+                  <p
+                    class="text-xs sm:text-sm text-gray-500 dark:text-gray-400"
+                  >
+                    <span
+                      data-en="Try all 25 possible shifts"
+                      data-kh="សាកល្បងការផ្លាស់ប្តូរដែលអាចធ្វើទៅបានទាំង ២៥"
+                    >
+                      Try all 25 possible shifts
+                    </span>
+                  </p>
+                </div>
+                <label class="relative inline-flex items-center cursor-pointer">
+                  <input
+                    type="checkbox"
+                    id="caesarBruteForceToggle"
+                    class="sr-only peer"
+                  />
+                  <div
+                    class="w-10 h-5 sm:w-11 sm:h-6 bg-gray-200 dark:bg-gray-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[1px] sm:after:top-[2px] after:left-[1px] sm:after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 sm:after:h-5 after:w-4 sm:after:w-5 after:transition-all peer-checked:bg-accent dark:peer-checked:bg-accent-light"
+                  ></div>
+                </label>
+              </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="grid grid-cols-2 gap-3 sm:gap-4 mb-6 sm:mb-8">
+              <button
+                onclick="encryptCaesar()"
+                class="py-3 sm:py-4 bg-gradient-to-r from-accent to-accent-light rounded-lg font-bold text-white hover:shadow-xl transition-all duration-300 hover:scale-[1.02] flex items-center justify-center gap-2 sm:gap-3 text-sm sm:text-base"
+              >
+                <i class="fas fa-lock"></i>
+                <span data-en="Encrypt" data-kh="អ៊ិនគ្រីប">Encrypt</span>
+              </button>
+              <button
+                onclick="decryptCaesar()"
+                class="py-3 sm:py-4 bg-gradient-to-r from-purple-500 to-purple-600 rounded-lg font-bold text-white hover:shadow-xl transition-all duration-300 hover:scale-[1.02] flex items-center justify-center gap-2 sm:gap-3 text-sm sm:text-base"
+              >
+                <i class="fas fa-unlock"></i>
+                <span data-en="Decrypt" data-kh="ឌិគ្រីប">Decrypt</span>
+              </button>
+            </div>
+
+            <!-- Output -->
+            <div>
+              <label
+                class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2 sm:mb-3"
+              >
+                <span data-en="Result" data-kh="លទ្ធផល">Result</span>
+              </label>
+              <div class="relative">
+                <textarea
+                  id="caesarOutput"
+                  readonly
+                  class="w-full h-40 p-3 sm:p-4 bg-white dark:bg-gray-700 rounded-lg border border-gray-300 dark:border-gray-600 text-gray-900 dark:text-gray-100 font-code resize-none text-sm sm:text-base"
+                  placeholder="Your result will appear here..."
+                ></textarea>
+                <button
+                  onclick="copyToClipboard('caesarOutput')"
+                  class="absolute top-2 sm:top-3 right-2 sm:right-3 p-1.5 sm:p-2 rounded-lg bg-gray-200 dark:bg-gray-600 hover:bg-gray-300 dark:hover:bg-gray-500 transition-colors"
+                  title="Copy to clipboard"
+                >
+                  <i class="fas fa-copy text-sm"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Affine Cipher Section -->
+    <section
+      id="affine"
+      class="py-12 sm:py-16 md:py-20 bg-gray-100 dark:bg-gray-800"
+    >
+      <div class="container mx-auto px-4 sm:px-6">
+        <div class="max-w-4xl mx-auto">
+          <div class="text-center mb-8 sm:mb-12">
+            <h2
+              class="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold mb-4 sm:mb-6"
+            >
+              <span class="gradient-text">
+                <span data-en="Affine" data-kh="អាហ្វីន">Affine</span>
+              </span>
+              <span data-en="Cipher" data-kh="ស៊ីផ័រ">Cipher</span>
+            </h2>
+            <p
+              class="text-base sm:text-lg md:text-xl text-gray-600 dark:text-gray-400"
+            >
+              <span
+                data-en="E(x) = (ax + b) mod 26 - Mathematical substitution"
+                data-kh="E(x) = (ax + b) mod ២៦ - ការជំនួសគណិតវិទ្យា"
+              >
+                E(x) = (ax + b) mod 26 - Mathematical substitution
+              </span>
+            </p>
+          </div>
+
+          <div
+            class="bg-white dark:bg-gray-900 rounded-xl sm:rounded-2xl p-4 sm:p-6 md:p-8 shadow-lg"
+          >
+            <!-- Input -->
+            <div class="mb-6 sm:mb-8">
+              <label
+                class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2 sm:mb-3"
+              >
+                <span data-en="Text to Process" data-kh="អក្សរដើម្បីដំណើរការ"
+                  >Text to Process</span
+                >
+              </label>
+              <textarea
+                id="affineInput"
+                placeholder="Enter text here..."
+                class="w-full h-32 sm:h-40 p-3 sm:p-4 bg-gray-50 dark:bg-gray-700 rounded-lg border border-gray-300 dark:border-gray-600 focus:border-accent dark:focus:border-accent-light focus:ring-2 focus:ring-accent/50 dark:focus:ring-accent-light/50 focus:outline-none resize-none text-gray-900 dark:text-gray-100 font-code text-sm sm:text-base"
+              ></textarea>
+            </div>
+
+            <!-- Key Controls -->
+            <div class="grid grid-cols-2 gap-4 sm:gap-6 mb-6 sm:mb-8">
+              <div>
+                <label
+                  class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
+                >
+                  <span data-en="Multiplier (a)" data-kh="មេគុណ (a)"
+                    >Multiplier (a)</span
+                  >
+                </label>
+                <select
+                  id="affineA"
+                  class="w-full p-2 sm:p-3 bg-gray-50 dark:bg-gray-700 rounded-lg border border-gray-300 dark:border-gray-600 focus:border-accent dark:focus:border-accent-light focus:ring-2 focus:ring-accent/50 dark:focus:ring-accent-light/50 focus:outline-none"
+                >
+                  <option value="1">1 (Caesar with shift b)</option>
+                  <option value="3">3</option>
+                  <option value="5">5</option>
+                  <option value="7">7</option>
+                  <option value="9">9</option>
+                  <option value="11">11</option>
+                  <option value="15">15</option>
+                  <option value="17">17</option>
+                  <option value="19">19</option>
+                  <option value="21">21</option>
+                  <option value="23">23</option>
+                  <option value="25">25</option>
+                </select>
+                <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">
+                  <span
+                    data-en="Must be coprime with 26"
+                    data-kh="ត្រូវតែជាចំនួនបឋមជាមួយ ២៦"
+                  >
+                    Must be coprime with 26
+                  </span>
+                </p>
+              </div>
+              <div>
+                <label
+                  class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
+                >
+                  <span data-en="Shift (b)" data-kh="ការផ្លាស់ប្តូរ (b)"
+                    >Shift (b)</span
+                  >
+                </label>
+                <input
+                  type="number"
+                  id="affineB"
+                  min="0"
+                  max="25"
+                  value="3"
+                  class="w-full p-2 sm:p-3 bg-gray-50 dark:bg-gray-700 rounded-lg border border-gray-300 dark:border-gray-600 focus:border-accent dark:focus:border-accent-light focus:ring-2 focus:ring-accent/50 dark:focus:ring-accent-light/50 focus:outline-none"
+                />
+                <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">
+                  <span
+                    data-en="0-25, any integer"
+                    data-kh="០-២៥, ចំនួនគត់ណាមួយ"
+                  >
+                    0-25, any integer
+                  </span>
+                </p>
+              </div>
+            </div>
+
+            <!-- Information Box -->
+            <div
+              class="mb-6 sm:mb-8 p-3 sm:p-4 bg-accent/10 dark:bg-accent-light/10 rounded-lg border border-accent/20 dark:border-accent-light/20"
+            >
+              <p class="text-xs sm:text-sm text-gray-700 dark:text-gray-300">
+                <i class="fas fa-info-circle text-accent mr-2"></i>
+                <span
+                  data-en="The multiplier 'a' must be coprime with 26 (no common factors other than 1) for the cipher to be reversible. Valid values: 1,3,5,7,9,11,15,17,19,21,23,25"
+                  data-kh="មេគុណ 'a' ត្រូវតែជាចំនួនបឋមជាមួយ ២៦ (គ្មានកត្តារួមក្រៅពី ១) ដើម្បីឱ្យស៊ីផ័រអាចបញ្ច្រាស់បាន។ តម្លៃដែលអាចប្រើបាន៖ ១,៣,៥,៧,៩,១១,១៥,១៧,១៩,២១,២៣,២៥"
+                >
+                  The multiplier 'a' must be coprime with 26 (no common factors
+                  other than 1) for the cipher to be reversible. Valid values:
+                  1,3,5,7,9,11,15,17,19,21,23,25
+                </span>
+              </p>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="grid grid-cols-2 gap-3 sm:gap-4 mb-6 sm:mb-8">
+              <button
+                onclick="encryptAffine()"
+                class="py-3 sm:py-4 bg-gradient-to-r from-accent to-accent-light rounded-lg font-bold text-white hover:shadow-xl transition-all duration-300 hover:scale-[1.02] flex items-center justify-center gap-2 sm:gap-3 text-sm sm:text-base"
+              >
+                <i class="fas fa-lock"></i>
+                <span data-en="Encrypt" data-kh="អ៊ិនគ្រីប">Encrypt</span>
+              </button>
+              <button
+                onclick="decryptAffine()"
+                class="py-3 sm:py-4 bg-gradient-to-r from-purple-500 to-purple-600 rounded-lg font-bold text-white hover:shadow-xl transition-all duration-300 hover:scale-[1.02] flex items-center justify-center gap-2 sm:gap-3 text-sm sm:text-base"
+              >
+                <i class="fas fa-unlock"></i>
+                <span data-en="Decrypt" data-kh="ឌិគ្រីប">Decrypt</span>
+              </button>
+            </div>
+
+            <!-- Output -->
+            <div>
+              <label
+                class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2 sm:mb-3"
+              >
+                <span data-en="Result" data-kh="លទ្ធផល">Result</span>
+              </label>
+              <div class="relative">
+                <textarea
+                  id="affineOutput"
+                  readonly
+                  class="w-full h-32 sm:h-40 p-3 sm:p-4 bg-gray-50 dark:bg-gray-700 rounded-lg border border-gray-300 dark:border-gray-600 text-gray-900 dark:text-gray-100 font-code resize-none text-sm sm:text-base"
+                  placeholder="Result will appear here..."
+                ></textarea>
+                <button
+                  onclick="copyToClipboard('affineOutput')"
+                  class="absolute top-2 sm:top-3 right-2 sm:right-3 p-1.5 sm:p-2 rounded-lg bg-gray-200 dark:bg-gray-600 hover:bg-gray-300 dark:hover:bg-gray-500 transition-colors"
+                  title="Copy to clipboard"
+                >
+                  <i class="fas fa-copy text-sm"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Transposition Cipher Section -->
+    <section
+      id="transposition"
+      class="py-12 sm:py-16 md:py-20 bg-white dark:bg-gray-900"
+    >
+      <div class="container mx-auto px-4 sm:px-6">
+        <div class="max-w-4xl mx-auto">
+          <div class="text-center mb-8 sm:mb-12">
+            <h2
+              class="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold mb-4 sm:mb-6"
+            >
+              <span class="gradient-text">
+                <span data-en="Transposition" data-kh="ត្រង់ស្ប៉ូស៊ីសិន"
+                  >Transposition</span
+                >
+              </span>
+              <span data-en="Cipher" data-kh="ស៊ីផ័រ">Cipher</span>
+            </h2>
+            <p
+              class="text-base sm:text-lg md:text-xl text-gray-600 dark:text-gray-400"
+            >
+              <span
+                data-en="Rearranging letters without changing them"
+                data-kh="ការរៀបចំអក្សរឡើងវិញដោយមិនផ្លាស់ប្តូរពួកវា"
+              >
+                Rearranging letters without changing them
+              </span>
+            </p>
+          </div>
+
+          <div
+            class="bg-gray-50 dark:bg-gray-800 rounded-xl sm:rounded-2xl p-4 sm:p-6 md:p-8 shadow-lg"
+          >
+            <!-- Cipher Type Selection -->
+            <div class="mb-6 sm:mb-8">
+              <label
+                class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2 sm:mb-3"
+              >
+                <span
+                  data-en="Transposition Method"
+                  data-kh="វិធីសាស្ត្រត្រង់ស្ប៉ូស៊ីសិន"
+                  >Transposition Method</span
+                >
+              </label>
+              <div class="grid grid-cols-2 gap-3 sm:gap-4">
+                <button
+                  id="railFenceBtn"
+                  onclick="setTranspositionMethod('rail')"
+                  class="py-2 sm:py-3 px-3 sm:px-4 rounded-lg border-2 transition-all duration-300 text-sm sm:text-base method-btn active"
+                >
+                  <span data-en="Rail Fence" data-kh="Rail Fence"
+                    >Rail Fence</span
+                  >
+                </button>
+                <button
+                  id="columnarBtn"
+                  onclick="setTranspositionMethod('columnar')"
+                  class="py-2 sm:py-3 px-3 sm:px-4 rounded-lg border-2 transition-all duration-300 text-sm sm:text-base method-btn"
+                >
+                  <span data-en="Columnar" data-kh="Columnar">Columnar</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Input -->
+            <div class="mb-6 sm:mb-8">
+              <label
+                class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2 sm:mb-3"
+              >
+                <span data-en="Text to Process" data-kh="អក្សរដើម្បីដំណើរការ"
+                  >Text to Process</span
+                >
+              </label>
+              <textarea
+                id="transpositionInput"
+                placeholder="Enter text here..."
+                class="w-full h-32 sm:h-40 p-3 sm:p-4 bg-white dark:bg-gray-700 rounded-lg border border-gray-300 dark:border-gray-600 focus:border-accent dark:focus:border-accent-light focus:ring-2 focus:ring-accent/50 dark:focus:ring-accent-light/50 focus:outline-none resize-none text-gray-900 dark:text-gray-100 font-code text-sm sm:text-base"
+              ></textarea>
+            </div>
+
+            <!-- Rail Fence Controls -->
+            <div id="railFenceControls" class="mb-6 sm:mb-8">
+              <label
+                class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2 sm:mb-3"
+              >
+                <span data-en="Number of Rails" data-kh="ចំនួនផ្លូវដែក"
+                  >Number of Rails</span
+                >
+              </label>
+              <div class="flex items-center gap-3 sm:gap-4">
+                <button
+                  onclick="adjustRails(-1)"
+                  class="w-10 h-10 sm:w-12 sm:h-12 rounded-lg bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 flex items-center justify-center hover:border-accent dark:hover:border-accent-light transition-colors"
+                >
+                  <i class="fas fa-minus text-sm"></i>
+                </button>
+                <span
+                  id="railCount"
+                  class="text-2xl sm:text-3xl font-bold text-accent dark:text-accent-light min-w-[3rem] text-center"
+                  >3</span
+                >
+                <button
+                  onclick="adjustRails(1)"
+                  class="w-10 h-10 sm:w-12 sm:h-12 rounded-lg bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 flex items-center justify-center hover:border-accent dark:hover:border-accent-light transition-colors"
+                >
+                  <i class="fas fa-plus text-sm"></i>
+                </button>
+              </div>
+            </div>
+
+            <!-- Columnar Controls -->
+            <div id="columnarControls" class="mb-6 sm:mb-8 hidden">
+              <label
+                class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2 sm:mb-3"
+              >
+                <span data-en="Column Key (numbers)" data-kh="កូនសោជួរឈរ (លេខ)"
+                  >Column Key (numbers)</span
+                >
+              </label>
+              <input
+                type="text"
+                id="columnKey"
+                value="3 1 4 2"
+                placeholder="e.g., 3 1 4 2"
+                class="w-full p-2 sm:p-3 bg-white dark:bg-gray-700 rounded-lg border border-gray-300 dark:border-gray-600 focus:border-accent dark:focus:border-accent-light focus:ring-2 focus:ring-accent/50 dark:focus:ring-accent-light/50 focus:outline-none"
+              />
+              <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">
+                <span
+                  data-en="Space-separated numbers indicating column order"
+                  data-kh="លេខដែលបំបែកដោយដកឃ្លាបង្ហាញពីលំដាប់ជួរឈរ"
+                >
+                  Space-separated numbers indicating column order
+                </span>
+              </p>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="grid grid-cols-2 gap-3 sm:gap-4 mb-6 sm:mb-8">
+              <button
+                onclick="encryptTransposition()"
+                class="py-3 sm:py-4 bg-gradient-to-r from-accent to-accent-light rounded-lg font-bold text-white hover:shadow-xl transition-all duration-300 hover:scale-[1.02] flex items-center justify-center gap-2 sm:gap-3 text-sm sm:text-base"
+              >
+                <i class="fas fa-lock"></i>
+                <span data-en="Encrypt" data-kh="អ៊ិនគ្រីប">Encrypt</span>
+              </button>
+              <button
+                onclick="decryptTransposition()"
+                class="py-3 sm:py-4 bg-gradient-to-r from-purple-500 to-purple-600 rounded-lg font-bold text-white hover:shadow-xl transition-all duration-300 hover:scale-[1.02] flex items-center justify-center gap-2 sm:gap-3 text-sm sm:text-base"
+              >
+                <i class="fas fa-unlock"></i>
+                <span data-en="Decrypt" data-kh="ឌិគ្រីប">Decrypt</span>
+              </button>
+            </div>
+
+            <!-- Output -->
+            <div>
+              <label
+                class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2 sm:mb-3"
+              >
+                <span data-en="Result" data-kh="លទ្ធផល">Result</span>
+              </label>
+              <div class="relative">
+                <textarea
+                  id="transpositionOutput"
+                  readonly
+                  class="w-full h-32 sm:h-40 p-3 sm:p-4 bg-white dark:bg-gray-700 rounded-lg border border-gray-300 dark:border-gray-600 text-gray-900 dark:text-gray-100 font-code resize-none text-sm sm:text-base"
+                  placeholder="Result will appear here..."
+                ></textarea>
+                <button
+                  onclick="copyToClipboard('transpositionOutput')"
+                  class="absolute top-2 sm:top-3 right-2 sm:right-3 p-1.5 sm:p-2 rounded-lg bg-gray-200 dark:bg-gray-600 hover:bg-gray-300 dark:hover:bg-gray-500 transition-colors"
+                  title="Copy to clipboard"
+                >
+                  <i class="fas fa-copy text-sm"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- RSA Cryptography Section -->
+    <section
+      id="rsa"
+      class="py-12 sm:py-16 md:py-20 bg-gray-100 dark:bg-gray-800"
+    >
+      <div class="container mx-auto px-4 sm:px-6">
+        <div class="max-w-4xl mx-auto">
+          <div class="text-center mb-8 sm:mb-12">
+            <h2
+              class="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold mb-4 sm:mb-6"
+            >
+              <span class="gradient-text">
+                <span data-en="RSA" data-kh="RSA">RSA</span>
+              </span>
+              <span data-en="Cryptography" data-kh="គ្រីបតូក្រាហ្វី"
+                >Cryptography</span
+              >
+            </h2>
+            <p
+              class="text-base sm:text-lg md:text-xl text-gray-600 dark:text-gray-400"
+            >
+              <span
+                data-en="Public-key encryption for modern security"
+                data-kh="ការអ៊ិនគ្រីបសោសាធារណៈសម្រាប់សុវត្ថិភាពទំនើប"
+              >
+                Public-key encryption for modern security
+              </span>
+            </p>
+          </div>
+
+          <div
+            class="bg-white dark:bg-gray-900 rounded-xl sm:rounded-2xl p-4 sm:p-6 md:p-8 shadow-lg"
+          >
+            <!-- Input -->
+            <div class="mb-6 sm:mb-8">
+              <label
+                class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2 sm:mb-3"
+              >
+                <span data-en="Text to Process" data-kh="អក្សរដើម្បីដំណើរការ"
+                  >Text to Process</span
+                >
+              </label>
+              <textarea
+                id="rsaInput"
+                placeholder="Enter text or numbers (comma-separated for decryption)..."
+                class="w-full h-32 sm:h-40 p-3 sm:p-4 bg-gray-50 dark:bg-gray-700 rounded-lg border border-gray-300 dark:border-gray-600 focus:border-accent dark:focus:border-accent-light focus:ring-2 focus:ring-accent/50 dark:focus:ring-accent-light/50 focus:outline-none resize-none text-gray-900 dark:text-gray-100 font-code text-sm sm:text-base"
+              ></textarea>
+            </div>
+
+            <!-- Key Generation -->
+            <div class="grid grid-cols-2 gap-4 sm:gap-6 mb-6 sm:mb-8">
+              <div>
+                <label
+                  class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
+                >
+                  <span data-en="Prime p" data-kh="ចំនួនបឋម p">Prime p</span>
+                </label>
+                <input
+                  type="number"
+                  id="rsaP"
+                  value="61"
+                  min="2"
+                  class="w-full p-2 sm:p-3 bg-gray-50 dark:bg-gray-700 rounded-lg border border-gray-300 dark:border-gray-600 focus:border-accent dark:focus:border-accent-light focus:ring-2 focus:ring-accent/50 dark:focus:ring-accent-light/50 focus:outline-none"
+                />
+              </div>
+              <div>
+                <label
+                  class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
+                >
+                  <span data-en="Prime q" data-kh="ចំនួនបឋម q">Prime q</span>
+                </label>
+                <input
+                  type="number"
+                  id="rsaQ"
+                  value="53"
+                  min="2"
+                  class="w-full p-2 sm:p-3 bg-gray-50 dark:bg-gray-700 rounded-lg border border-gray-300 dark:border-gray-600 focus:border-accent dark:focus:border-accent-light focus:ring-2 focus:ring-accent/50 dark:focus:ring-accent-light/50 focus:outline-none"
+                />
+              </div>
+            </div>
+
+            <!-- Generated Keys -->
+            <div class="grid grid-cols-2 gap-4 sm:gap-6 mb-6 sm:mb-8">
+              <div
+                class="p-3 sm:p-4 bg-accent/10 dark:bg-accent-light/10 rounded-lg"
+              >
+                <p
+                  class="text-xs sm:text-sm text-gray-600 dark:text-gray-400 mb-1"
+                >
+                  <span data-en="Public Key (n, e)" data-kh="សោសាធារណៈ (n, e)"
+                    >Public Key (n, e)</span
+                  >
+                </p>
+                <p
+                  id="publicKey"
+                  class="font-code text-sm sm:text-base font-bold text-accent dark:text-accent-light break-all"
+                >
+                  (3233, 17)
+                </p>
+              </div>
+              <div
+                class="p-3 sm:p-4 bg-purple-100 dark:bg-purple-900/30 rounded-lg"
+              >
+                <p
+                  class="text-xs sm:text-sm text-gray-600 dark:text-gray-400 mb-1"
+                >
+                  <span data-en="Private Key (n, d)" data-kh="សោឯកជន (n, d)"
+                    >Private Key (n, d)</span
+                  >
+                </p>
+                <p
+                  id="privateKey"
+                  class="font-code text-sm sm:text-base font-bold text-purple-600 dark:text-purple-400 break-all"
+                >
+                  (3233, 2753)
+                </p>
+              </div>
+            </div>
+
+            <!-- Information Box -->
+            <div
+              class="mb-6 sm:mb-8 p-3 sm:p-4 bg-accent/10 dark:bg-accent-light/10 rounded-lg border border-accent/20 dark:border-accent-light/20"
+            >
+              <p class="text-xs sm:text-sm text-gray-700 dark:text-gray-300">
+                <i class="fas fa-info-circle text-accent mr-2"></i>
+                <span
+                  data-en="RSA uses two large prime numbers to generate public and private keys. For demonstration, we use small primes. In real applications, primes are hundreds of digits long."
+                  data-kh="RSA ប្រើចំនួនបឋមធំពីរដើម្បីបង្កើតសោសាធារណៈ និងសោឯកជន។ សម្រាប់ការបង្ហាញ យើងប្រើចំនួនបឋមតូច។ នៅក្នុងកម្មវិធីពិត ចំនួនបឋមមានប្រវែងរាប់រយខ្ទង់។"
+                >
+                  RSA uses two large prime numbers to generate public and
+                  private keys. For demonstration, we use small primes. In real
+                  applications, primes are hundreds of digits long.
+                </span>
+              </p>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="grid grid-cols-3 gap-3 sm:gap-4 mb-6 sm:mb-8">
+              <button
+                onclick="generateRSAKeys()"
+                class="py-2 sm:py-3 bg-gradient-to-r from-green-500 to-green-600 rounded-lg font-bold text-white hover:shadow-xl transition-all duration-300 hover:scale-[1.02] text-xs sm:text-sm"
+              >
+                <span data-en="Generate Keys" data-kh="បង្កើតសោ"
+                  >Generate Keys</span
+                >
+              </button>
+              <button
+                onclick="encryptRSA()"
+                class="py-2 sm:py-3 bg-gradient-to-r from-accent to-accent-light rounded-lg font-bold text-white hover:shadow-xl transition-all duration-300 hover:scale-[1.02] text-xs sm:text-sm"
+              >
+                <span data-en="Encrypt" data-kh="អ៊ិនគ្រីប">Encrypt</span>
+              </button>
+              <button
+                onclick="decryptRSA()"
+                class="py-2 sm:py-3 bg-gradient-to-r from-purple-500 to-purple-600 rounded-lg font-bold text-white hover:shadow-xl transition-all duration-300 hover:scale-[1.02] text-xs sm:text-sm"
+              >
+                <span data-en="Decrypt" data-kh="ឌិគ្រីប">Decrypt</span>
+              </button>
+            </div>
+
+            <!-- Output -->
+            <div>
+              <label
+                class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2 sm:mb-3"
+              >
+                <span data-en="Result" data-kh="លទ្ធផល">Result</span>
+              </label>
+              <div class="relative">
+                <textarea
+                  id="rsaOutput"
+                  readonly
+                  class="w-full h-32 sm:h-40 p-3 sm:p-4 bg-gray-50 dark:bg-gray-700 rounded-lg border border-gray-300 dark:border-gray-600 text-gray-900 dark:text-gray-100 font-code resize-none text-sm sm:text-base"
+                  placeholder="Result will appear here..."
+                ></textarea>
+                <button
+                  onclick="copyToClipboard('rsaOutput')"
+                  class="absolute top-2 sm:top-3 right-2 sm:right-3 p-1.5 sm:p-2 rounded-lg bg-gray-200 dark:bg-gray-600 hover:bg-gray-300 dark:hover:bg-gray-500 transition-colors"
+                  title="Copy to clipboard"
+                >
+                  <i class="fas fa-copy text-sm"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- About Me Section -->
+    <section
+      id="about"
+      class="py-12 sm:py-16 md:py-20 bg-white dark:bg-gray-900"
+    >
+      <div class="container mx-auto px-4 sm:px-6">
+        <div class="max-w-4xl mx-auto">
+          <div class="text-center mb-8 sm:mb-12">
+            <h2
+              class="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold mb-4 sm:mb-6"
+            >
+              <span data-en="About" data-kh="អំពី">About</span>
+              <span class="gradient-text">
+                <span data-en="Me" data-kh="ខ្ញុំ">Me</span>
+              </span>
+            </h2>
+            <p
+              class="text-base sm:text-lg md:text-xl text-gray-600 dark:text-gray-400"
+            >
+              <span
+                data-en="Creator of this Classical Cryptography Educational Tool"
+                data-kh="អ្នកបង្កើតឧបករណ៍អប់រំគ្រីបតូក្រាហ្វីបុរាណនេះ"
+              >
+                Creator of this Classical Cryptography Educational Tool
+              </span>
+            </p>
+          </div>
+
+          <!-- About Me content with data-en and data-kh attributes -->
+          <div
+            class="bg-gradient-to-br from-blue-50 to-white dark:from-gray-800 dark:to-gray-900 rounded-xl sm:rounded-2xl p-4 sm:p-6 md:p-8 shadow-lg"
+          >
+            <div class="grid md:grid-cols-2 gap-6 sm:gap-8">
+              <!-- Left Column - Personal Info -->
+              <div class="space-y-4 sm:space-y-6">
+                <div
+                  class="bg-white dark:bg-gray-800 rounded-lg p-4 sm:p-6 shadow-sm"
+                >
+                  <h3
+                    class="text-lg sm:text-xl font-bold text-gray-800 dark:text-white mb-3 sm:mb-4"
+                  >
+                    <i
+                      class="fas fa-university text-accent dark:text-accent-light mr-2"
+                    ></i>
+                    <span
+                      data-en="University Information"
+                      data-kh="ព័ត៌មានសាកលវិទ្យាល័យ"
+                      >University Information</span
+                    >
+                  </h3>
+                  <div class="space-y-2">
+                    <div class="flex items-center">
+                      <i
+                        class="fas fa-school text-gray-500 dark:text-gray-400 mr-3 w-5"
+                      ></i>
+                      <div>
+                        <p
+                          class="text-xs sm:text-sm text-gray-600 dark:text-gray-400"
+                        >
+                          <span data-en="University" data-kh="សាកលវិទ្យាល័យ"
+                            >University</span
+                          >
+                        </p>
+                        <p class="font-medium text-gray-800 dark:text-white">
+                          ROYAL UNIVERSITY OF PHNOM PENH
+                        </p>
+                      </div>
+                    </div>
+                    <div class="flex items-center">
+                      <i
+                        class="fas fa-chalkboard-teacher text-gray-500 dark:text-gray-400 mr-3 w-5"
+                      ></i>
+                      <div>
+                        <p
+                          class="text-xs sm:text-sm text-gray-600 dark:text-gray-400"
+                        >
+                          <span data-en="Lecturer" data-kh="គ្រូបង្រៀន"
+                            >Lecturer</span
+                          >
+                        </p>
+                        <p class="font-medium text-gray-800 dark:text-white">
+                          LIM SEYHA | DISCRETE MATH
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div
+                  class="bg-white dark:bg-gray-800 rounded-lg p-4 sm:p-6 shadow-sm"
+                >
+                  <h3
+                    class="text-lg sm:text-xl font-bold text-gray-800 dark:text-white mb-3 sm:mb-4"
+                  >
+                    <i
+                      class="fas fa-user-graduate text-accent dark:text-accent-light mr-2"
+                    ></i>
+                    <span data-en="Student Information" data-kh="ព័ត៌មាននិស្សិត"
+                      >Student Information</span
+                    >
+                  </h3>
+                  <div class="space-y-2">
+                    <div class="flex items-center">
+                      <i
+                        class="fas fa-user text-gray-500 dark:text-gray-400 mr-3 w-5"
+                      ></i>
+                      <div>
+                        <p
+                          class="text-xs sm:text-sm text-gray-600 dark:text-gray-400"
+                        >
+                          <span data-en="Name" data-kh="ឈ្មោះ">Name</span>
+                        </p>
+                        <p class="font-medium text-gray-800 dark:text-white">
+                          NOCH PANHANARONG
+                        </p>
+                      </div>
+                    </div>
+                    <div class="flex items-center">
+                      <i
+                        class="fas fa-users text-gray-500 dark:text-gray-400 mr-3 w-5"
+                      ></i>
+                      <div>
+                        <p
+                          class="text-xs sm:text-sm text-gray-600 dark:text-gray-400"
+                        >
+                          <span data-en="Class" data-kh="ថ្នាក់">Class</span>
+                        </p>
+                        <p class="font-medium text-gray-800 dark:text-white">
+                          ITE M4
+                        </p>
+                      </div>
+                    </div>
+                    <div class="flex items-center">
+                      <i
+                        class="fab fa-github text-gray-500 dark:text-gray-400 mr-3 w-5"
+                      ></i>
+                      <div>
+                        <p
+                          class="text-xs sm:text-sm text-gray-600 dark:text-gray-400"
+                        >
+                          <span data-en="GitHub" data-kh="GitHub">GitHub</span>
+                        </p>
+                        <p class="font-medium text-gray-800 dark:text-white">
+                          <a
+                            href="https://github.com/rong045-jpg/caesar-cipher-DM.git"
+                            target="_blank"
+                            class="text-accent dark:text-accent-light hover:underline"
+                          >
+                            Click Here!!! ( To get the source code )
+                          </a>
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Right Column - Technologies Used -->
+              <div
+                class="bg-white dark:bg-gray-800 rounded-lg p-4 sm:p-6 shadow-sm"
+              >
+                <h3
+                  class="text-lg sm:text-xl font-bold text-gray-800 dark:text-white mb-3 sm:mb-4"
+                >
+                  <i
+                    class="fas fa-code text-accent dark:text-accent-light mr-2"
+                  ></i>
+                  <span
+                    data-en="Technologies Used"
+                    data-kh="បច្ចេកវិទ្យាដែលបានប្រើ"
+                    >Technologies Used</span
+                  >
+                </h3>
+                <p
+                  class="text-sm sm:text-base text-gray-600 dark:text-gray-400 mb-3 sm:mb-4"
+                >
+                  <span
+                    data-en="This project was built using modern web technologies:"
+                    data-kh="គម្រោងនេះត្រូវបានធ្វើឡើងដោយប្រើបច្ចេកវិទ្យាបណ្តាញទំនើប៖"
+                  >
+                    This project was built using modern web technologies:
+                  </span>
+                </p>
+
+                <div class="grid grid-cols-2 gap-3 sm:gap-4">
+                  <div
+                    class="flex flex-col items-center justify-center p-3 bg-gray-50 dark:bg-gray-700 rounded-lg"
+                  >
+                    <i
+                      class="fab fa-html5 text-orange-500 text-2xl sm:text-3xl mb-2"
+                    ></i>
+                    <span class="text-xs sm:text-sm font-medium">HTML5</span>
+                  </div>
+                  <div
+                    class="flex flex-col items-center justify-center p-3 bg-gray-50 dark:bg-gray-700 rounded-lg"
+                  >
+                    <i
+                      class="fab fa-css3-alt text-blue-500 text-2xl sm:text-3xl mb-2"
+                    ></i>
+                    <span class="text-xs sm:text-sm font-medium"
+                      >Tailwind CSS</span
+                    >
+                  </div>
+                  <div
+                    class="flex flex-col items-center justify-center p-3 bg-gray-50 dark:bg-gray-700 rounded-lg"
+                  >
+                    <i
+                      class="fab fa-js text-yellow-500 text-2xl sm:text-3xl mb-2"
+                    ></i>
+                    <span class="text-xs sm:text-sm font-medium"
+                      >JavaScript</span
+                    >
+                  </div>
+                  <div
+                    class="flex flex-col items-center justify-center p-3 bg-gray-50 dark:bg-gray-700 rounded-lg"
+                  >
+                    <i
+                      class="fas fa-robot text-purple-500 text-2xl sm:text-3xl mb-2"
+                    ></i>
+                    <span class="text-xs sm:text-sm font-medium">
+                      <span data-en="AI Assistance" data-kh="ជំនួយ AI"
+                        >AI Assistance</span
+                      >
+                    </span>
+                  </div>
+                </div>
+
+                <div
+                  class="mt-4 sm:mt-6 p-3 sm:p-4 bg-accent/10 dark:bg-accent-light/10 rounded-lg border border-accent/20 dark:border-accent-light/20"
+                >
+                  <h4
+                    class="font-bold text-sm sm:text-base text-accent dark:text-accent-light mb-1 sm:mb-2"
+                  >
+                    <i class="fas fa-lightbulb mr-2"></i>
+                    <span data-en="Project Purpose" data-kh="គោលបំណងគម្រោង"
+                      >Project Purpose</span
+                    >
+                  </h4>
+                  <p
+                    class="text-xs sm:text-sm text-gray-600 dark:text-gray-400"
+                  >
+                    <span
+                      data-en="This educational tool demonstrates classical ciphers (Caesar, Affine, Transposition) and modern RSA cryptography while providing historical context about their origins and significance."
+                      data-kh="ឧបករណ៍អប់រំនេះបង្ហាញពីស៊ីផ័របុរាណ (ស៊ីសា, អាហ្វីន, ត្រង់ស្ប៉ូស៊ីសិន) និងគ្រីបតូក្រាហ្វី RSA ទំនើប ខណៈពេលផ្តល់នូវបរិបទប្រវត្តិសាស្ត្រអំពីប្រភពដើម និងសារៈសំខាន់របស់វា។"
+                    >
+                      This educational tool demonstrates classical ciphers
+                      (Caesar, Affine, Transposition) and modern RSA
+                      cryptography while providing historical context about
+                      their origins and significance.
+                    </span>
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="py-6 sm:py-8 border-t border-gray-200 dark:border-gray-700">
+      <div class="container mx-auto px-4 sm:px-6">
+        <div class="flex flex-col items-center justify-center">
+          <div class="mb-4">
+            <div class="flex items-center space-x-3">
+              <div
+                class="w-8 h-8 rounded-lg bg-gradient-to-br from-accent to-accent-light flex items-center justify-center"
+              >
+                <i class="fas fa-lock text-white text-sm"></i>
+              </div>
+              <span class="text-lg font-bold font-serif">
+                <span data-en="Classical" data-kh="បុរាណ">Classical</span>
+                <span class="text-accent">
+                  <span data-en="Cryptography" data-kh="គ្រីបតូក្រាហ្វី"
+                    >Cryptography</span
+                  >
+                </span>
+              </span>
+            </div>
+            <p
+              class="text-xs sm:text-sm text-gray-600 dark:text-gray-400 mt-2 text-center"
+            >
+              <span
+                data-en="Educational Tool & Historical Reference"
+                data-kh="ប្រព័ន្ធអប់រំ និងឯកសារប្រវត្តិសាស្ត្រ"
+              >
+                Educational Tool & Historical Reference
+              </span>
+            </p>
+          </div>
+
+          <!-- Sources Information with Links -->
+          <div class="mb-4 max-w-2xl">
+            <p
+              class="text-xs text-gray-500 dark:text-gray-400 text-center mb-2"
+            >
+              <span
+                data-en="Historical information sourced from:"
+                data-kh="ព័ត៌មានប្រវត្តិសាស្ត្របានមកពី : "
+              >
+                Historical information sourced from:
+              </span>
+            </p>
+            <div class="flex flex-wrap justify-center gap-2">
+              <a
+                href="https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Suetonius/12Caesars/Julius*.html#56"
+                target="_blank"
+                class="text-xs text-accent dark:text-accent-light hover:underline"
+              >
+                <span data-en="Suetonius" data-kh="ស៊ូអេតូនីអ៊ូស"
+                  >Suetonius</span
+                >
+              </a>
+              <span class="text-xs text-gray-600 dark:text-gray-400">•</span>
+              <a
+                href="https://en.wikipedia.org/wiki/Caesar_cipher"
+                target="_blank"
+                class="text-xs text-accent dark:text-accent-light hover:underline"
+              >
+                <span data-en="Wikipedia: Caesar" data-kh="វិគីភីឌា : ស៊ីសា"
+                  >Wikipedia: Caesar</span
+                >
+              </a>
+              <span class="text-xs text-gray-600 dark:text-gray-400">•</span>
+              <a
+                href="https://en.wikipedia.org/wiki/Affine_cipher"
+                target="_blank"
+                class="text-xs text-accent dark:text-accent-light hover:underline"
+              >
+                <span data-en="Wikipedia: Affine" data-kh="វិគីភីឌា : អាហ្វីន"
+                  >Wikipedia: Affine</span
+                >
+              </a>
+              <span class="text-xs text-gray-600 dark:text-gray-400">•</span>
+              <a
+                href="https://en.wikipedia.org/wiki/Transposition_cipher"
+                target="_blank"
+                class="text-xs text-accent dark:text-accent-light hover:underline"
+              >
+                <span
+                  data-en="Wikipedia: Transposition"
+                  data-kh="វិគីភីឌា : ត្រង់ស្ប៉ូស៊ីសិន"
+                  >Wikipedia: Transposition</span
+                >
+              </a>
+              <span class="text-xs text-gray-600 dark:text-gray-400">•</span>
+              <a
+                href="https://en.wikipedia.org/wiki/RSA_(cryptosystem)"
+                target="_blank"
+                class="text-xs text-accent dark:text-accent-light hover:underline"
+              >
+                <span data-en="Wikipedia: RSA" data-kh="វិគីភីឌា : RSA"
+                  >Wikipedia: RSA</span
+                >
+              </a>
+            </div>
+          </div>
+
+          <!-- Copyright centered -->
+          <div class="text-center">
+            <p class="text-xs sm:text-sm text-gray-600 dark:text-gray-400">
+              © 2026
+              <span
+                data-en="Classical Cryptography Explorer"
+                data-kh="អ្នកស្វែងរកគ្រីបតូក្រាហ្វីបុរាណ"
+              >
+                Classical Cryptography Explorer </span
+              >.
+              <span
+                data-en="All historical information is for educational purposes."
+                data-kh="ព័ត៌មានប្រវត្តិសាស្ត្រទាំងអស់គឺសម្រាប់គោលបំណងអប់រំ។"
+              >
+                All historical information is for educational purposes.
+              </span>
+            </p>
+            <p class="text-xs text-gray-500 dark:text-gray-500 mt-1">
+              <span
+                data-en="Created by ITE M4 Student | Royal University of Phnom Penh"
+                data-kh="បានបង្កើតដោយនិស្សិត ITE M4 | សាកលវិទ្យាល័យភូមិន្ទភ្នំពេញ"
+              >
+                Created by ITE M4 Student | Royal University of Phnom Penh
+              </span>
+            </p>
+          </div>
+        </div>
+      </div>
+    </footer>
+
+    <!-- Back to Top -->
+    <button
+      id="backToTop"
+      class="fixed bottom-4 sm:bottom-8 right-4 sm:right-8 w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-accent text-white shadow-xl hover:scale-110 transition-transform hidden"
+      onclick="scrollToTop()"
+    >
+      <i class="fas fa-chevron-up"></i>
+    </button>
+
+    <script>
+      // Language Management
+      const languageToggle = document.getElementById("languageToggle");
+      let currentLanguage = localStorage.getItem("language") || "en";
+
+      // Initialize language
+      if (currentLanguage === "kh") {
+        languageToggle.checked = true;
+        switchToKhmer();
+      } else {
+        languageToggle.checked = false;
+        switchToEnglish();
+      }
+
+      languageToggle.addEventListener("change", function () {
+        if (this.checked) {
+          switchToKhmer();
+          localStorage.setItem("language", "kh");
+          showTranslationPopup(
+            "ភាសាត្រូវបានផ្លាស់ប្តូរទៅជាភាសាខ្មែរ",
+            "Language changed to Khmer",
+          );
+        } else {
+          switchToEnglish();
+          localStorage.setItem("language", "en");
+          showTranslationPopup(
+            "Language changed to English",
+            "ភាសាត្រូវបានផ្លាស់ប្តូរទៅជាភាសាអង់គ្លេស",
+          );
+        }
+      });
+
+      function switchToKhmer() {
+        document.body.classList.add("khmer");
+        updateTextContent("kh");
+      }
+
+      function switchToEnglish() {
+        document.body.classList.remove("khmer");
+        updateTextContent("en");
+      }
+
+      function updateTextContent(lang) {
+        document.querySelectorAll("[data-en], [data-kh]").forEach((element) => {
+          if (lang === "kh" && element.hasAttribute("data-kh")) {
+            element.textContent = element.getAttribute("data-kh");
+          } else if (lang === "en" && element.hasAttribute("data-en")) {
+            element.textContent = element.getAttribute("data-en");
+          }
+        });
+      }
+
+      function showTranslationPopup(messageEn, messageKh) {
+        const popup = document.getElementById("translationPopup");
+        const popupMessage = document.getElementById("popupMessage");
+
+        if (currentLanguage === "kh") {
+          popupMessage.textContent = messageKh;
+        } else {
+          popupMessage.textContent = messageEn;
+        }
+
+        popup.classList.remove("hidden");
+        setTimeout(() => {
+          popup.classList.add("hidden");
+        }, 3000);
+      }
+
+      function closeTranslationPopup() {
+        document.getElementById("translationPopup").classList.add("hidden");
+      }
+
+      // Dark Mode Toggle
+      const darkModeToggle = document.getElementById("darkModeToggle");
+      const prefersDarkScheme = window.matchMedia(
+        "(prefers-color-scheme: dark)",
+      );
+
+      // Check for saved theme or preferred scheme
+      if (
+        localStorage.getItem("color-theme") === "dark" ||
+        (!("color-theme" in localStorage) && prefersDarkScheme.matches)
+      ) {
+        document.documentElement.classList.add("dark");
+        darkModeToggle.checked = true;
+      } else {
+        document.documentElement.classList.remove("dark");
+        darkModeToggle.checked = false;
+      }
+
+      darkModeToggle.addEventListener("change", function () {
+        if (this.checked) {
+          document.documentElement.classList.add("dark");
+          localStorage.setItem("color-theme", "dark");
+        } else {
+          document.documentElement.classList.remove("dark");
+          localStorage.setItem("color-theme", "light");
+        }
+      });
+
+      // Caesar Cipher Functions
+      let caesarShift = 3;
+
+      function updateShift() {
+        caesarShift = Math.min(
+          25,
+          Math.max(
+            1,
+            parseInt(document.getElementById("caesarShiftSlider").value),
+          ),
+        );
+        document.getElementById("caesarShiftValue").textContent = caesarShift;
+        document.getElementById("caesarShiftSlider").value = caesarShift;
+      }
+
+      function increaseShift() {
+        caesarShift = Math.min(25, caesarShift + 1);
+        document.getElementById("caesarShiftValue").textContent = caesarShift;
+        document.getElementById("caesarShiftSlider").value = caesarShift;
+      }
+
+      function decreaseShift() {
+        caesarShift = Math.max(1, caesarShift - 1);
+        document.getElementById("caesarShiftValue").textContent = caesarShift;
+        document.getElementById("caesarShiftSlider").value = caesarShift;
+      }
+
+      function caesarCipher(text, shift, encrypt = true) {
+        return text.replace(/[A-Za-z]/g, function (char) {
+          const base = char <= "Z" ? 65 : 97;
+          const offset = encrypt ? shift : (26 - shift) % 26;
+          return String.fromCharCode(
+            ((char.charCodeAt(0) - base + offset) % 26) + base,
+          );
+        });
+      }
+
+      function encryptCaesar() {
+        const input = document.getElementById("caesarInput").value;
+        const bruteForce = document.getElementById(
+          "caesarBruteForceToggle",
+        ).checked;
+
+        if (bruteForce) {
+          let results = [];
+          for (let shift = 1; shift <= 25; shift++) {
+            const encrypted = caesarCipher(input, shift, true);
+            results.push(
+              `Shift ${shift.toString().padStart(2, "0")}: ${encrypted}`,
+            );
+          }
+          document.getElementById("caesarOutput").value = results.join("\n");
+        } else {
+          const encrypted = caesarCipher(input, caesarShift, true);
+          document.getElementById("caesarOutput").value = encrypted;
+        }
+
+        // Animation feedback
+        const button = event.target.closest("button");
+        button.classList.add("scale-95");
+        setTimeout(() => button.classList.remove("scale-95"), 300);
+      }
+
+      function decryptCaesar() {
+        const input = document.getElementById("caesarInput").value;
+        const bruteForce = document.getElementById(
+          "caesarBruteForceToggle",
+        ).checked;
+
+        if (bruteForce) {
+          let results = [];
+          for (let shift = 1; shift <= 25; shift++) {
+            const decrypted = caesarCipher(input, shift, false);
+            results.push(
+              `Shift ${shift.toString().padStart(2, "00")}: ${decrypted}`,
+            );
+          }
+          document.getElementById("caesarOutput").value = results.join("\n");
+        } else {
+          const decrypted = caesarCipher(input, caesarShift, false);
+          document.getElementById("caesarOutput").value = decrypted;
+        }
+
+        // Animation feedback
+        const button = event.target.closest("button");
+        button.classList.add("scale-95");
+        setTimeout(() => button.classList.remove("scale-95"), 300);
+      }
+
+      // Affine Cipher Functions
+      function modInverse(a, m) {
+        for (let x = 1; x < m; x++) {
+          if ((a * x) % m === 1) return x;
+        }
+        return 1;
+      }
+
+      function affineCipher(text, a, b, encrypt = true) {
+        const m = 26;
+        if (encrypt) {
+          return text.replace(/[A-Za-z]/g, function (char) {
+            const base = char <= "Z" ? 65 : 97;
+            const x = char.charCodeAt(0) - base;
+            const encrypted = (a * x + b) % m;
+            return String.fromCharCode(encrypted + base);
+          });
+        } else {
+          const aInv = modInverse(a, m);
+          return text.replace(/[A-Za-z]/g, function (char) {
+            const base = char <= "Z" ? 65 : 97;
+            const y = char.charCodeAt(0) - base;
+            const decrypted = (aInv * (y - b + m)) % m;
+            return String.fromCharCode(decrypted + base);
+          });
+        }
+      }
+
+      function encryptAffine() {
+        const input = document.getElementById("affineInput").value;
+        const a = parseInt(document.getElementById("affineA").value);
+        const b = parseInt(document.getElementById("affineB").value) % 26;
+
+        if (input) {
+          const encrypted = affineCipher(input, a, b, true);
+          document.getElementById("affineOutput").value = encrypted;
+        }
+      }
+
+      function decryptAffine() {
+        const input = document.getElementById("affineInput").value;
+        const a = parseInt(document.getElementById("affineA").value);
+        const b = parseInt(document.getElementById("affineB").value) % 26;
+
+        if (input) {
+          const decrypted = affineCipher(input, a, b, false);
+          document.getElementById("affineOutput").value = decrypted;
+        }
+      }
+
+      // Transposition Cipher Functions
+      let transpositionMethod = "rail";
+      let railCount = 3;
+
+      function setTranspositionMethod(method) {
+        transpositionMethod = method;
+
+        // Update button styles
+        document.querySelectorAll(".method-btn").forEach((btn) => {
+          btn.classList.remove(
+            "active",
+            "border-accent",
+            "bg-accent/10",
+            "text-accent",
+          );
+          btn.classList.add("border-gray-300", "dark:border-gray-600");
+        });
+
+        if (method === "rail") {
+          document
+            .getElementById("railFenceBtn")
+            .classList.add(
+              "active",
+              "border-accent",
+              "bg-accent/10",
+              "text-accent",
+            );
+          document
+            .getElementById("railFenceBtn")
+            .classList.remove("border-gray-300", "dark:border-gray-600");
+          document
+            .getElementById("railFenceControls")
+            .classList.remove("hidden");
+          document.getElementById("columnarControls").classList.add("hidden");
+        } else {
+          document
+            .getElementById("columnarBtn")
+            .classList.add(
+              "active",
+              "border-accent",
+              "bg-accent/10",
+              "text-accent",
+            );
+          document
+            .getElementById("columnarBtn")
+            .classList.remove("border-gray-300", "dark:border-gray-600");
+          document.getElementById("railFenceControls").classList.add("hidden");
+          document
+            .getElementById("columnarControls")
+            .classList.remove("hidden");
+        }
+      }
+
+      function adjustRails(delta) {
+        railCount = Math.max(2, Math.min(10, railCount + delta));
+        document.getElementById("railCount").textContent = railCount;
+      }
+
+      function railFenceEncrypt(text, rails) {
+        if (rails <= 1) return text;
+
+        const fence = Array(rails)
+          .fill()
+          .map(() => []);
+        let rail = 0;
+        let direction = 1;
+
+        for (let i = 0; i < text.length; i++) {
+          fence[rail].push(text[i]);
+          rail += direction;
+
+          if (rail === rails - 1 || rail === 0) {
+            direction *= -1;
+          }
+        }
+
+        return fence.flat().join("");
+      }
+
+      function railFenceDecrypt(text, rails) {
+        if (rails <= 1) return text;
+
+        const pattern = Array(text.length).fill(0);
+        let rail = 0;
+        let direction = 1;
+
+        for (let i = 0; i < text.length; i++) {
+          pattern[i] = rail;
+          rail += direction;
+
+          if (rail === rails - 1 || rail === 0) {
+            direction *= -1;
+          }
+        }
+
+        const fence = Array(rails)
+          .fill()
+          .map(() => []);
+        let index = 0;
+
+        for (let r = 0; r < rails; r++) {
+          for (let i = 0; i < text.length; i++) {
+            if (pattern[i] === r) {
+              fence[r].push(text[index++]);
+            }
+          }
+        }
+
+        rail = 0;
+        direction = 1;
+        let result = "";
+
+        for (let i = 0; i < text.length; i++) {
+          result += fence[rail].shift();
+          rail += direction;
+
+          if (rail === rails - 1 || rail === 0) {
+            direction *= -1;
+          }
+        }
+
+        return result;
+      }
+
+      function columnarEncrypt(text, key) {
+        const keyArray = key.split(" ").map(Number);
+        const numCols = keyArray.length;
+        const numRows = Math.ceil(text.length / numCols);
+
+        // Create grid
+        const grid = Array(numRows)
+          .fill()
+          .map(() => Array(numCols).fill(""));
+
+        for (let i = 0; i < text.length; i++) {
+          const row = Math.floor(i / numCols);
+          const col = i % numCols;
+          grid[row][col] = text[i];
+        }
+
+        // Read columns in key order
+        let result = "";
+        for (let k = 1; k <= numCols; k++) {
+          const colIndex = keyArray.indexOf(k);
+          for (let row = 0; row < numRows; row++) {
+            if (grid[row][colIndex]) {
+              result += grid[row][colIndex];
+            }
+          }
+        }
+
+        return result;
+      }
+
+      function columnarDecrypt(text, key) {
+        const keyArray = key.split(" ").map(Number);
+        const numCols = keyArray.length;
+        const numRows = Math.ceil(text.length / numCols);
+
+        // Calculate column lengths
+        const colLengths = Array(numCols).fill(
+          Math.floor(text.length / numCols),
+        );
+        const remainder = text.length % numCols;
+        for (let i = 0; i < remainder; i++) {
+          colLengths[i]++;
+        }
+
+        // Create grid
+        const grid = Array(numRows)
+          .fill()
+          .map(() => Array(numCols).fill(""));
+        let index = 0;
+
+        // Fill columns in key order
+        for (let k = 1; k <= numCols; k++) {
+          const colIndex = keyArray.indexOf(k);
+          for (let row = 0; row < colLengths[colIndex]; row++) {
+            grid[row][colIndex] = text[index++];
+          }
+        }
+
+        // Read row by row
+        let result = "";
+        for (let row = 0; row < numRows; row++) {
+          for (let col = 0; col < numCols; col++) {
+            if (grid[row][col]) {
+              result += grid[row][col];
+            }
+          }
+        }
+
+        return result;
+      }
+
+      function encryptTransposition() {
+        const input = document.getElementById("transpositionInput").value;
+
+        if (transpositionMethod === "rail") {
+          const encrypted = railFenceEncrypt(input, railCount);
+          document.getElementById("transpositionOutput").value = encrypted;
+        } else {
+          const key = document.getElementById("columnKey").value;
+          if (key) {
+            const encrypted = columnarEncrypt(input, key);
+            document.getElementById("transpositionOutput").value = encrypted;
+          }
+        }
+      }
+
+      function decryptTransposition() {
+        const input = document.getElementById("transpositionInput").value;
+
+        if (transpositionMethod === "rail") {
+          const decrypted = railFenceDecrypt(input, railCount);
+          document.getElementById("transpositionOutput").value = decrypted;
+        } else {
+          const key = document.getElementById("columnKey").value;
+          if (key) {
+            const decrypted = columnarDecrypt(input, key);
+            document.getElementById("transpositionOutput").value = decrypted;
+          }
+        }
+      }
+
+      // RSA Functions - FIXED VERSION
+      let rsaKeys = {
+        p: 61,
+        q: 53,
+        n: 3233,
+        e: 17,
+        d: 2753,
+        phi: 3120,
+      };
+
+      function isPrime(num) {
+        if (num < 2) return false;
+        for (let i = 2; i <= Math.sqrt(num); i++) {
+          if (num % i === 0) return false;
+        }
+        return true;
+      }
+
+      function gcd(a, b) {
+        return b === 0 ? a : gcd(b, a % b);
+      }
+
+      function modInverse(e, phi) {
+        for (let d = 1; d < phi; d++) {
+          if ((e * d) % phi === 1) {
+            return d;
+          }
+        }
+        return -1;
+      }
+
+      function generateRSAKeys() {
+        const p = parseInt(document.getElementById("rsaP").value);
+        const q = parseInt(document.getElementById("rsaQ").value);
+
+        if (!isPrime(p) || !isPrime(q)) {
+          alert("Please enter prime numbers only!");
+          return;
+        }
+
+        if (p === q) {
+          alert("p and q must be different prime numbers!");
+          return;
+        }
+
+        const n = p * q;
+        const phi = (p - 1) * (q - 1);
+
+        // Choose e (commonly 65537, but using small numbers for demo)
+        let e = 2;
+        while (e < phi) {
+          if (gcd(e, phi) === 1) {
+            break;
+          }
+          e++;
+        }
+
+        // Calculate d (modular inverse of e mod phi)
+        const d = modInverse(e, phi);
+
+        if (d === -1) {
+          alert("Could not generate valid keys. Try different prime numbers.");
+          return;
+        }
+
+        rsaKeys = { p, q, n, e, d, phi };
+
+        document.getElementById("publicKey").textContent = `(${n}, ${e})`;
+        document.getElementById("privateKey").textContent = `(${n}, ${d})`;
+
+        // Show success message
+        alert("Keys generated successfully!");
+      }
+
+      function modPow(base, exponent, modulus) {
+        if (modulus === 1) return 0;
+        let result = 1;
+        base = base % modulus;
+        while (exponent > 0) {
+          if (exponent % 2 === 1) {
+            result = (result * base) % modulus;
+          }
+          base = (base * base) % modulus;
+          exponent = Math.floor(exponent / 2);
+        }
+        return result;
+      }
+
+      function encryptRSA() {
+        const input = document.getElementById("rsaInput").value;
+        const { n, e } = rsaKeys;
+
+        if (!input) {
+          alert("Please enter text to encrypt!");
+          return;
+        }
+
+        // Convert text to numbers and encrypt
+        const encryptedNumbers = [];
+
+        for (let i = 0; i < input.length; i++) {
+          const charCode = input.charCodeAt(i);
+
+          // For larger numbers, we need to use modular exponentiation properly
+          // Use the modPow function for efficient calculation
+          const encrypted = modPow(charCode, e, n);
+          encryptedNumbers.push(encrypted);
+        }
+
+        document.getElementById("rsaOutput").value =
+          encryptedNumbers.join(", ");
+      }
+
+      function decryptRSA() {
+        const input = document.getElementById("rsaInput").value;
+        const { n, d } = rsaKeys;
+
+        // Parse comma-separated numbers
+        const numbers = input
+          .split(",")
+          .map((num) => parseInt(num.trim()))
+          .filter((num) => !isNaN(num));
+
+        if (numbers.length === 0) {
+          document.getElementById("rsaOutput").value =
+            "Invalid input - please enter comma-separated numbers";
+          return;
+        }
+
+        let result = "";
+        for (const num of numbers) {
+          // Use modPow for decryption
+          const decrypted = modPow(num, d, n);
+          result += String.fromCharCode(decrypted);
+        }
+
+        document.getElementById("rsaOutput").value = result;
+      }
+
+      // Copy to clipboard
+      function copyToClipboard(elementId) {
+        const textarea = document.getElementById(elementId);
+        textarea.select();
+        textarea.setSelectionRange(0, 99999);
+        document.execCommand("copy");
+
+        // Visual feedback
+        const button = event.target.closest("button");
+        const originalHTML = button.innerHTML;
+        button.innerHTML = '<i class="fas fa-check"></i>';
+        button.classList.add("bg-green-500", "dark:bg-green-600");
+        setTimeout(() => {
+          button.innerHTML = originalHTML;
+          button.classList.remove("bg-green-500", "dark:bg-green-600");
+        }, 2000);
+      }
+
+      // Mobile Menu
+      document
+        .getElementById("mobileMenuBtn")
+        .addEventListener("click", function () {
+          document.getElementById("mobileMenu").classList.toggle("hidden");
+        });
+
+      // Close mobile menu when clicking links
+      document.querySelectorAll("#mobileMenu a").forEach((link) => {
+        link.addEventListener("click", () => {
+          document.getElementById("mobileMenu").classList.add("hidden");
+        });
+      });
+
+      // Scroll animations
+      function checkVisibility() {
+        const elements = document.querySelectorAll(".fade-in");
+        elements.forEach((element) => {
+          const rect = element.getBoundingClientRect();
+          if (rect.top < window.innerHeight - 100) {
+            element.classList.add("visible");
+          }
+        });
+      }
+
+      // Back to Top
+      function toggleBackToTop() {
+        const button = document.getElementById("backToTop");
+        if (window.pageYOffset > 300) {
+          button.classList.remove("hidden");
+        } else {
+          button.classList.add("hidden");
+        }
+      }
+
+      function scrollToTop() {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      // Scroll to section function
+      function scrollToSection(sectionId) {
+        document
+          .getElementById(sectionId)
+          .scrollIntoView({ behavior: "smooth" });
+      }
+
+      // Update active nav dot on scroll
+      window.addEventListener("scroll", function () {
+        const sections = [
+          "home",
+          "history",
+          "caesar",
+          "affine",
+          "transposition",
+          "rsa",
+          "about",
+        ];
+        const navItems = document.querySelectorAll(".floating-nav-item");
+
+        let current = "";
+        sections.forEach((section) => {
+          const element = document.getElementById(section);
+          if (element) {
+            const rect = element.getBoundingClientRect();
+            if (rect.top <= 100 && rect.bottom >= 100) {
+              current = section;
+            }
+          }
+        });
+
+        navItems.forEach((item) => {
+          item.classList.remove("active");
+          if (item.getAttribute("onclick")?.includes(current)) {
+            item.classList.add("active");
+          }
+        });
+
+        toggleBackToTop();
+        checkVisibility();
+      });
+
+      // Initialize event listeners
+      document.addEventListener("DOMContentLoaded", function () {
+        // Initialize Caesar sliders
+        document
+          .getElementById("caesarShiftSlider")
+          .addEventListener("input", function (e) {
+            caesarShift = parseInt(e.target.value);
+            document.getElementById("caesarShiftValue").textContent =
+              caesarShift;
+          });
+
+        // Initialize Transposition buttons
+        document.querySelectorAll(".method-btn").forEach((btn) => {
+          btn.classList.remove(
+            "active",
+            "border-accent",
+            "bg-accent/10",
+            "text-accent",
+          );
+        });
+        document
+          .getElementById("railFenceBtn")
+          .classList.add(
+            "active",
+            "border-accent",
+            "bg-accent/10",
+            "text-accent",
+          );
+
+        // Initial animations
+        checkVisibility();
+
+        // Add example text for demonstration
+        document.getElementById("caesarInput").value = "HELLO";
+        document.getElementById("affineInput").value = "HELLO";
+        document.getElementById("transpositionInput").value = "HELLO WORLD";
+        document.getElementById("rsaInput").value = "HELLO";
+
+        // Initial encryption for Caesar
+        setTimeout(() => {
+          if (document.getElementById("caesarInput").value) {
+            const encrypted = caesarCipher("HELLO", 3, true);
+            document.getElementById("caesarOutput").value = encrypted;
+          }
+        }, 500);
+      });
+    </script>
+  </body>
+</html>
